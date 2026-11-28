@@ -49,15 +49,17 @@ function Send-Response($Stream, [string]$Status, [string]$Type, [byte[]]$Body, [
 }
 
 function Get-BrowserPath {
-    $candidates = @(
-        (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
-        (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
-        (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe'),
-        (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe'),
-        (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe')
+    $bases = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA)
+    $relatives = @(
+        'Google\Chrome\Application\chrome.exe',
+        'Microsoft\Edge\Application\msedge.exe'
     )
-    foreach ($c in $candidates) {
-        if ($c -and (Test-Path -LiteralPath $c)) { return $c }
+    foreach ($rel in $relatives) {
+        foreach ($base in $bases) {
+            if ([string]::IsNullOrEmpty($base)) { continue }
+            $c = Join-Path $base $rel
+            if (Test-Path -LiteralPath $c) { return $c }
+        }
     }
     return $null
 }

@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 型号 | Philips Evnia SPK9418（Evnia 4000 系列） | USB 产品字符串 |
 | 传感器 | **PixArt PAW3311** | 官方规格书 + 固件自检字符串 + 固件包名 |
-| 主控 | **易兆微 Yichip YC312x（YC3121 系列）**（推断，未拆机） | 固件 BLE SDK 特征 + 镜像体积 |
+| 主控 | **富芮坤 FreqChip FR800x（FR8000 系列，Cortex-M3）** | 固件字符串 `Freqchip` / `FR8000` / `Fr-BLE-1.0`；具体后缀未拆机 |
 | 固件 | V214（构建 2025-06-10） | `Device_GetDeviceInfo` |
 | VID / PID（有线） | `0x25AA` / `0x2011` | 设备描述符 |
 | VID / PID（2.4G） | `0x25AA` / `0x2012` | 设备描述符 |
@@ -36,33 +36,64 @@
 顺带一个反证：某比价网站把这只鼠标标成"3950 引擎 / 8000 Hz"，与官方规格书和固件都不符，
 是用户众包的错标。
 
-## 主控：为什么推断是 YC312x
+## 主控：富芮坤 FreqChip FR800x
 
-固件里保留了 SDK 的源文件名：
+固件里直接写了厂商和系列，不用猜。`strings` 一遍就能看到：
 
-```
-..\code\ble_hid_kbd_mice.c
-..\code\ble_kbd_mice_dongle.c
-..\ip\ble\hl_api\gatt\gatt_api.c
-..\modules\os\os_timer.c
-```
-
-外加 OTA 与 BLE Mesh 配网代码。这套命名指向易兆微（Yichip）的三模键鼠 SDK。产品线里有两颗
-容易混淆的芯片：
-
-| | **YC312x（YC3121-P/L）** | **YC13XX（YC1306 等）** |
+| 偏移 | 字符串 | 含义 |
 | --- | --- | --- |
-| 内核 | 32 位 RISC，最高 96 MHz | 24 MHz |
-| Flash | **512 KB** | 无用户 Flash（512 bit eFuse） |
-| RAM | **64 KB** | 12 KB |
-| 无线 | BLE 5.0 双模（BR/EDR + BLE） | BLE |
-| 定位 | 机械键盘 / 三模键鼠 | 鼠标 / 玩具 / 一次性产品 |
-| 例 | AKKO MG108B 等键盘 | — |
+| `0x052E8` | `FR8000` | 芯片系列 |
+| `0x09C6C` | `Freqchip` | 厂商（富芮坤微电子） |
+| `0x09C78` | `Fr-BLE-1.0` | 富芮坤蓝牙协议栈名 |
+| `0x09C84` | `2025-06-06` | 协议栈构建日期 |
+| `0x09B78` | `Jun  6 2025` / `10:44:14` | 编译时间戳（`__DATE__` / `__TIME__`） |
+| `0x09B60` | `YJX.co.!` | 方案商标识（永佳新） |
 
-这颗固件镜像是 **152 KB**，还要塞下 BLE 协议栈、OTA 和 Mesh 配网代码。YC13XX 的 12 KB RAM
-和"无用户 Flash"根本装不下，所以 **YC3121 更符合**。
+这三条 `Freqchip` / `FR8000` / `Fr-BLE-1.0` 是厂商自报家门，比任何架构推断都硬。
+周围还有一批 SDK 惯用字符串，风格完全对得上：
 
-**仍属推断，最终以拆机丝印为准。** 页面和文档里都标注了"推断"。
+```
+Flash CAPACITY=%X,ID:%X,ota_enable=%d
+USER_EVT_USB_IN / USER_EVT_USB_OUT
+usb_mode_deinit / <<<usb_mode_wakeup_init
+OTA_CHECK_FAIL / OTA_ADDR_ERROR
+2.4G DONGLE disconnect / Start peer 2.4G M=%d,R=%d
+..\code\ble_kbd_mice_dongle.c
+..\code\dongle_mode_profile\simple_gatt_service.c
+```
+
+### FR800x 官方规格
+
+| 项目 | 值 |
+| --- | --- |
+| 内核 | ARM Cortex-M3，最高 96 MHz |
+| Flash | 512 KB（FR8003A / FR8008A）～ 16 MB（FR8008HP 叠封） |
+| SRAM | 56 KB + 4 KB Cache（部分型号资料写 64 KB） |
+| ROM | 128 KB（BOOT + 协议栈）/ 150 KB |
+| 无线 | BLE 5.1 / 5.3，2M/1M/500K/125K；私有 2.4G 模式 |
+| USB | USB 2.0 OTG Full-Speed |
+| 官方应用 | 智能键鼠、USB Dongle、穿戴、Mesh |
+
+这解释了这只鼠标为什么能同时做「有线 USB + 2.4G 接收器 + BLE」三模 —— FR800x 本来就是给键鼠和
+dongle 设计的平台。具体后缀（FR8003A / FR8008A / FR8008G / GP / HP）固件里没有写死，只能拆机看
+丝印；QFN40 5×5 与 QFN48 6×6 都是常见封装。
+
+### 之前为什么误判成易兆微 YC3121
+
+第一版结论写的是 YC3121，理由有两条，现在看都站不住：
+
+- 固件里残留的 `..\code\ble_hid_kbd_mice.c`、`..\code\ble_kbd_mice_dongle.c`、
+  `..\ip\ble\hl_api\gatt\gatt_api.c` 看起来像易兆微的三模键鼠 SDK。但这些是**应用层/demo 文件名**，
+  `gatt_api.c` 这类是 BLE 协议栈的通用命名，很多家的 SDK 都这么叫，不足以指向任何一家芯片厂。
+- "152 KB 镜像只有 512 KB Flash 才装得下"是**循环论证**：先假定是 YC3121，再拿"YC3121 有 512 KB"
+  去证明它能装下。真正的反证只是"YC13XX 装不下"，那从来不是"是 YC3121"的证据。
+
+而真正的证据一直在固件里，用 `strings` 一条命令就能看到。第一轮检索只搜了功能关键词
+（`angle` / `snap` / `ripple` / `debounce` …），没搜厂商名，是方法上的疏漏。
+
+**教训：先扫厂商与型号字符串，再做架构、容量这类间接推断。**
+
+> 这条修正是把固件交给另一个模型独立分析后发现的，结论一致：富芮坤 FR8000 系列。
 
 ## 硬件天花板
 
@@ -92,4 +123,5 @@
 ## 拆机参考
 
 没拆。要拆的话注意两点：脚贴下面通常有螺丝；PAW3311 是光学传感器，别用酒精直接擦透镜。
-拆到主控后对照易兆微的封装丝印（YC3121 常见 QFN32/QFN40），就能把上面的"推断"去掉。
+拆到主控后对照富芮坤的丝印（FR800x 常见 QFN40 5×5 与 QFN48 6×6），把系列确认到具体后缀，
+就可以把文档里"系列确认、后缀未定"的说法去掉。

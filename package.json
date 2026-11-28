@@ -15,7 +15,8 @@
   "scripts": {
     "start": "node serve.js",
     "serve": "node serve.js",
-    "bridge": "node bridge/apply.js"
+    "bridge": "node bridge/apply.js",
+    "measure": "node bridge/measure.js"
   },
   "optionalDependencies": {
     "node-hid": "^3.4.0"

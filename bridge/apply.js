@@ -50,12 +50,14 @@ const DEFAULTS = {
   levels: 5,
   active: 3,
   lod: 1,
+  rate: 3,   // 0=125 1=250 2=500 3=1000 Hz
   slots: [null, "left", "right", "middle", "back", "forward", "dpiCycle", "scrollUp", "scrollDown"],
 };
 
 function dpiPacket(s) {
   const p = Buffer.alloc(64);
   Buffer.from([0x55, 0x0f, 0xae, 0x0a, 0x2e, 0x01, 0x01, 0x00, 0x00, 0x00, 0x04]).copy(p, 0);
+  p[10] = ((Number.isInteger(s.rate) ? s.rate : 3) + 1) & 0xff;  // 回报率档位 + 1
   p[11] = ((Number(s.levels) || 5) + 1) & 0xff;
   p[12] = (s.active + 1) & 0xff;
   for (let i = 0; i < 6; i++) p.writeUInt16LE(s.dpi[i] & 0xffff, 13 + i * 2);

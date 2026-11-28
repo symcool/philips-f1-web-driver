@@ -417,13 +417,15 @@
           <div class="row">
             <div class="txt">
               <b>回报率</b>
-              <span>该型号固件锁定 1000 Hz，驱动层不可调。</span>
+              <span>每秒向主机上报多少次。越低越省电，办公、网页、文档 125–250 Hz 足够；游戏再往上调。厂商界面未开放这一档，写入后建议实测确认。</span>
             </div>
             <div class="ctl">
-              <span class="locknote">
-                <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
-                1000 Hz
-              </span>
+              <div class="seg" id="rateSeg">
+                <button data-rate="0">125</button>
+                <button data-rate="1">250</button>
+                <button data-rate="2">500</button>
+                <button data-rate="3">1000</button>
+              </div>
             </div>
           </div>
           <div class="row">
@@ -445,11 +447,11 @@
             <dt>最高 DPI</dt><dd>12 000</dd>
             <dt>最大速度</dt><dd>300 IPS</dd>
             <dt>最大加速度</dt><dd>35 G</dd>
-            <dt>回报率</dt><dd>1000 Hz（USB 全速 1 ms 端点）</dd>
+            <dt>回报率</dt><dd>125–1000 Hz（USB 全速 1 ms 端点）</dd>
           </div>
           <div class="hint" style="margin-top:14px">
             <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
-            <div>* 主控由固件内 <b>Freqchip</b> / <b>FR8000</b> / <b>Fr-BLE-1.0</b> 字符串确认到系列（富芮坤 FR800x），具体后缀（FR8008A / G / GP…）未拆机验证。回报率上限由 USB 端点间隔决定，非驱动限制。</div>
+            <div>* 主控由固件内 <b>Freqchip</b> / <b>FR8000</b> / <b>Fr-BLE-1.0</b> 字符串确认到系列（富芮坤 FR800x），具体后缀（FR8008A / G / GP…）未拆机验证。回报率上限由 USB 端点间隔决定（1 ms），下限由配置块里的档位字节决定，可在上方切换。厂商界面把这一档隐藏了，属于本工具的实验性功能。</div>
           </div>
         </div>
       </section>
@@ -642,6 +644,7 @@
     levels: 5,      // 启用档位数 1–5，写入时报文里是 levels + 1
     active: 3,      // 当前档位，0 基
     lod: 1,
+    rate: 3,        // 回报率档位 0=125 / 1=250 / 2=500 / 3=1000，写入时 +1
     // 索引 0 保留，1..8 对应 8 个按键位
     slots: [null, "left", "right", "middle", "back", "forward", "dpiCycle", "scrollUp", "scrollDown"],
   };
@@ -685,6 +688,7 @@
         levels,
         active: Math.min(levels - 1, Math.max(0, Number(s.active) || 0)),
         lod: s.lod === 2 ? 2 : 1,
+        rate: Number.isInteger(s.rate) && s.rate >= 0 && s.rate <= 3 ? s.rate : 3,
         slots: Array.isArray(s.slots) && s.slots.length === 9 ? s.slots : DEFAULT_STATE.slots.slice(),
       };
     } catch {
@@ -706,6 +710,7 @@
   function dpiPacket(s) {
     const p = new Uint8Array(64);
     p.set([0x55, 0x0f, 0xae, 0x0a, 0x2e, 0x01, 0x01, 0x00, 0x00, 0x00, 0x04], 0);
+    p[10] = ((Number.isInteger(s.rate) ? s.rate : 3) + 1) & 0xff;  // 回报率档位 + 1：1=125 2=250 3=500 4=1000
     p[11] = (s.levels + 1) & 0xff;  // 启用档位数 + 1（官方驱动同款编码）
     p[12] = (s.active + 1) & 0xff;  // 当前档位，1 基
     for (let i = 0; i < 6; i++) {
@@ -1008,6 +1013,13 @@
     });
   }
 
+  function renderRate() {
+    $$("#rateSeg button").forEach((b) => {
+      b.classList.toggle("on", Number(b.dataset.rate) === state.rate);
+      b.classList.toggle("accent", Number(b.dataset.rate) === state.rate);
+    });
+  }
+
   function renderButtons() {
     const wrap = $("#btnList");
     wrap.innerHTML = "";
@@ -1116,6 +1128,14 @@
     });
   });
 
+  $$("#rateSeg button").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.rate = Number(b.dataset.rate);
+      renderRate();
+      scheduleLod();
+    });
+  });
+
   $("#loadDpi").addEventListener("click", () => {
     $("#hexBox").value = toHex(dpiPacket(state));
     $("#pktKind").textContent = "DPI 配置页";
@@ -1152,6 +1172,7 @@
         levels,
         active: Math.min(levels - 1, Math.max(0, Number(s.active) || 0)),
         lod: s.lod === 2 ? 2 : 1,
+        rate: Number.isInteger(s.rate) && s.rate >= 0 && s.rate <= 3 ? s.rate : 3,
         slots: Array.isArray(s.slots) && s.slots.length === 9 ? s.slots : DEFAULT_STATE.slots.slice(),
       };
       saveState();
@@ -1180,6 +1201,7 @@
     renderDpiReadout();
     renderLevels();
     renderLod();
+    renderRate();
     renderButtons();
     renderDiagnostics();
     $("#hexBox").value = toHex(dpiPacket(state));

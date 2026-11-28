@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="飞利浦 Evnia SPK9418 的网页驱动：用浏览器 WebHID 直接改 DPI、LOD 与按键映射，无需安装官方套件。" />
+<meta name="theme-color" content="#0a0b0d" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230a0b0d'/%3E%3Cpath d='M12 5.6c-3 0-5 2.2-5 5.2v3.6c0 3 2 5.2 5 5.2s5-2.2 5-5.2v-3.6c0-3-2-5.2-5-5.2Z' fill='none' stroke='%23c9f65c' stroke-width='1.3'/%3E%3Cpath d='M12 5.9v5.2' stroke='%23c9f65c' stroke-width='1.3'/%3E%3C/svg%3E" />
+<title>Evnia Web Driver · SPK9418</title>
+<style>
+  :root{
+    --bg:#0a0b0d;
+    --bg-soft:#0e1013;
+    --card:rgba(255,255,255,.028);
+    --card-hi:rgba(255,255,255,.05);
+    --line:rgba(255,255,255,.075);
+    --line-soft:rgba(255,255,255,.045);
+    --text:#e9ebee;
+    --dim:#8b9099;
+    --dim2:#63676e;
+    --accent:#c9f65c;
+    --accent-soft:rgba(201,246,92,.13);
+    --accent-line:rgba(201,246,92,.35);
+    --danger:#ff6b6b;
+    --radius:16px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1100px 620px at 12% -12%, rgba(201,246,92,.075), transparent 62%),
+      radial-gradient(900px 500px at 100% 0%, rgba(96,165,250,.05), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:.01em;
+  }
+  .app{min-height:100%;display:flex;flex-direction:column}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:18px;
+    padding:16px 28px;
+    background:rgba(10,11,13,.72);
+    backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand .mark{
+    width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(150deg,rgba(201,246,92,.22),rgba(201,246,92,.05));
+    border:1px solid rgba(201,246,92,.28);
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .brand .mark svg{width:17px;height:17px;stroke:var(--accent);fill:none;stroke-width:1.6}
+  .brand h1{font-size:14px;font-weight:600;letter-spacing:.06em;line-height:1.15}
+  .brand h1 small{display:block;font-size:9.5px;letter-spacing:.22em;color:var(--dim2);font-weight:500;margin-top:3px}
+
+  .device-chip{
+    margin-left:auto;display:flex;align-items:center;gap:9px;
+    padding:7px 13px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);
+    font-size:12px;color:var(--dim);white-space:nowrap;
+  }
+  .device-chip b{color:var(--text);font-weight:550;letter-spacing:.02em}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--dim2);flex:0 0 auto;transition:.25s}
+  .dot.on{background:var(--accent);box-shadow:0 0 0 3px rgba(201,246,92,.14)}
+
+  .btn{
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    padding:8px 16px;border-radius:10px;font-size:12.5px;font-weight:550;
+    cursor:pointer;transition:.18s;font-family:inherit;white-space:nowrap;
+  }
+  .btn:hover{background:var(--card-hi);border-color:rgba(255,255,255,.14)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{
+    background:var(--accent);border-color:var(--accent);color:#0a0b0d;
+  }
+  .btn.primary:hover{background:#d4ff70;border-color:#d4ff70}
+  .btn:disabled{opacity:.42;cursor:not-allowed}
+  .btn.ghost{background:transparent}
+
+  /* ---------- layout ---------- */
+  .shell{
+    flex:1;display:grid;grid-template-columns:224px minmax(0,1fr);
+    gap:0;max-width:1180px;width:100%;margin:0 auto;padding:0 28px 84px;
+  }
+  nav{
+    position:sticky;top:72px;align-self:start;
+    padding:26px 0 0;display:flex;flex-direction:column;gap:3px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 12px;border-radius:10px;cursor:pointer;
+    color:var(--dim);font-size:13px;font-weight:500;
+    border:1px solid transparent;transition:.16s;user-select:none;
+  }
+  .nav-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;opacity:.85}
+  .nav-item:hover{color:var(--text);background:var(--card)}
+  .nav-item.active{color:var(--text);background:var(--card);border-color:var(--line)}
+  .nav-item.active svg{stroke:var(--accent);opacity:1}
+  .nav-item .bar{display:none}
+  .nav-sep{margin:18px 12px 8px;font-size:9.5px;letter-spacing:.18em;color:var(--dim2);font-weight:600}
+
+  main{padding:26px 0 0 26px;min-width:0}
+  .panel{display:none}
+  .panel.active{display:block}
+
+  .page-head{margin-bottom:22px}
+  .page-head h2{font-size:19px;font-weight:600;letter-spacing:.01em}
+  .page-head p{color:var(--dim);font-size:12.5px;margin-top:6px;line-height:1.6;max-width:64ch}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .card-pad{padding:20px 22px}
+  .card + .card{margin-top:14px}
+  .card-head{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+  .card-head h3{font-size:13px;font-weight:600;letter-spacing:.02em}
+  .card-head span{font-size:11.5px;color:var(--dim2);margin-left:auto;font-family:var(--mono)}
+
+  /* ---------- DPI ---------- */
+  .dpi-hero{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .dpi-readout{display:flex;align-items:baseline;gap:8px}
+  .dpi-readout .num{
+    font-size:52px;font-weight:600;letter-spacing:-.03em;line-height:1;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#fff,#c9f65c 160%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .dpi-readout .unit{font-size:12px;color:var(--dim);letter-spacing:.14em;font-weight:600}
+  .dpi-meta{display:flex;gap:26px;margin-left:auto;flex-wrap:wrap}
+  .meta-cell{display:flex;flex-direction:column;gap:4px}
+  .meta-cell label{font-size:10px;letter-spacing:.14em;color:var(--dim2);font-weight:600}
+  .meta-cell .v{font-size:13px;font-variant-numeric:tabular-nums}
+
+  .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+  @media (max-width:980px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .slot{
+    position:relative;padding:14px 15px 12px;border-radius:13px;
+    background:rgba(255,255,255,.022);border:1px solid var(--line-soft);
+    transition:.18s;cursor:default;
+  }
+  .slot:hover{border-color:rgba(255,255,255,.11);background:rgba(255,255,255,.035)}
+  .slot.off{opacity:.34;filter:saturate(.45)}
+  .slot.off:hover{opacity:.55}
+  .slot.current{border-color:var(--accent-line);background:linear-gradient(180deg,rgba(201,246,92,.07),rgba(201,246,92,.015))}
+  .slot.current::after{
+    content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(201,246,92,.12),0 0 22px -8px rgba(201,246,92,.35);
+  }
+  .slot-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .slot-idx{
+    width:18px;height:18px;border-radius:5px;display:grid;place-items:center;
+    font-size:10px;font-weight:700;color:var(--dim);
+    background:rgba(255,255,255,.06);font-variant-numeric:tabular-nums;
+  }
+  .slot.current .slot-idx{background:var(--accent);color:#0a0b0d}
+  .slot-label{font-size:10.5px;letter-spacing:.12em;color:var(--dim2);font-weight:600}
+  .slot-now{margin-left:auto;font-size:9.5px;color:var(--accent);letter-spacing:.1em;font-weight:700;opacity:0;transition:.18s}
+  .slot.current .slot-now{opacity:1}
+
+  .slot-value{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}
+  .slot-value input{
+    width:100%;background:transparent;border:0;color:var(--text);
+    font-family:inherit;font-size:24px;font-weight:600;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;outline:none;padding:0;
+    border-bottom:1px solid transparent;transition:.16s;
+  }
+  .slot-value input:focus{border-bottom-color:var(--accent-line)}
+  .slot-value .u{font-size:10px;color:var(--dim2);letter-spacing:.1em;font-weight:600}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:3px;
+    background:rgba(255,255,255,.1);outline:none;margin:10px 0 0;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:12px;height:12px;border-radius:50%;
+    background:var(--text);border:0;transition:.15s;box-shadow:0 1px 4px rgba(0,0,0,.5);
+  }
+  input[type=range]:hover::-webkit-slider-thumb{background:var(--accent);transform:scale(1.1)}
+  input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--text)}
+
+  /* ---------- segmented ---------- */
+  .seg{display:inline-flex;padding:3px;gap:3px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid var(--line-soft)}
+  .seg button{
+    border:0;background:transparent;color:var(--dim);font-family:inherit;font-size:12.5px;font-weight:550;
+    padding:6px 16px;border-radius:7px;cursor:pointer;transition:.16s;
+  }
+  .seg button:hover{color:var(--text)}
+  .seg button.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .seg.mini{padding:2px;gap:2px;border-radius:8px}
+  .seg.mini button{padding:4px 9px;font-size:11.5px;border-radius:6px;min-width:26px}
+  .seg button.on.accent{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(201,246,92,.22)}
+
+  .row{display:flex;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--line-soft)}
+  .row:last-child{border-bottom:0}
+  .row .txt{min-width:0}
+  .row .txt b{display:block;font-size:13px;font-weight:550;margin-bottom:3px}
+  .row .txt span{font-size:11.5px;color:var(--dim2);line-height:1.5}
+  .row .ctl{margin-left:auto;flex:0 0 auto}
+
+  .locknote{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim2);
+    font-family:var(--mono);
+  }
+  .locknote svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.6}
+
+  /* ---------- buttons table ---------- */
+  .brow{display:grid;grid-template-columns:34px 1fr 190px;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+  .brow:last-child{border-bottom:0}
+  .brow .ico{
+    width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(255,255,255,.045);border:1px solid var(--line-soft);
+    font-size:11px;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;
+  }
+  .brow .nm b{display:block;font-size:12.5px;font-weight:550}
+  .brow .nm span{font-size:10.5px;color:var(--dim2);font-family:var(--mono);letter-spacing:.04em}
+  select{
+    width:100%;appearance:none;background:rgba(0,0,0,.3);color:var(--text);
+    border:1px solid var(--line);border-radius:9px;padding:8px 30px 8px 11px;
+    font-family:inherit;font-size:12.5px;cursor:pointer;outline:none;transition:.16s;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b9099' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;background-position:right 10px center;
+  }
+  select:hover{border-color:rgba(255,255,255,.16)}
+  select:focus{border-color:var(--accent-line)}
+  select:disabled{opacity:.4;cursor:not-allowed}
+
+  /* ---------- console ---------- */
+  textarea{
+    width:100%;min-height:96px;resize:vertical;background:rgba(0,0,0,.34);
+    border:1px solid var(--line);border-radius:11px;color:var(--text);
+    font-family:var(--mono);font-size:12px;line-height:1.85;padding:13px 14px;outline:none;
+    letter-spacing:.04em;transition:.16s;
+  }
+  textarea:focus{border-color:var(--accent-line)}
+  .log{
+    font-family:var(--mono);font-size:11.5px;line-height:1.9;color:var(--dim);
+    max-height:208px;overflow:auto;padding:4px 2px 0;
+  }
+  .log div{display:flex;gap:12px;white-space:nowrap}
+  .log .t{color:var(--dim2);flex:0 0 auto}
+  .log .ok{color:var(--accent)}
+  .log .bad{color:var(--danger)}
+  .log .hx{overflow:hidden;text-overflow:ellipsis}
+
+  kbd{
+    font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:5px;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);
+  }
+
+  /* ---------- statusbar ---------- */
+  .statusbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:15;
+    display:flex;align-items:center;gap:18px;
+    padding:9px 28px;
+    background:rgba(10,11,13,.86);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line-soft);
+    font-size:11.5px;color:var(--dim2);
+  }
+  .statusbar .seg-dot{display:flex;align-items:center;gap:8px;color:var(--dim)}
+  .statusbar .right{margin-left:auto;display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:11px}
+  .sync{display:flex;align-items:center;gap:7px}
+  .sync .sdot{width:5px;height:5px;border-radius:50%;background:var(--dim2)}
+  .sync.ok .sdot{background:var(--accent);box-shadow:0 0 6px rgba(201,246,92,.6)}
+  .sync.bad .sdot{background:var(--danger);box-shadow:0 0 6px rgba(255,107,107,.5)}
+  .sync.busy .sdot{background:#f5d76e;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  .hint{
+    display:flex;gap:11px;padding:13px 15px;border-radius:12px;
+    background:rgba(201,246,92,.05);border:1px solid rgba(201,246,92,.14);
+    font-size:12px;color:#cfd3c4;line-height:1.65;
+  }
+  .hint svg{width:15px;height:15px;stroke:var(--accent);fill:none;stroke-width:1.6;flex:0 0 auto;margin-top:1px}
+  .hint.warn{background:rgba(255,196,110,.05);border-color:rgba(255,196,110,.16);color:#d8cfc0}
+  .hint.warn svg{stroke:#ffc46e}
+
+  .kv{display:grid;grid-template-columns:132px 1fr;gap:10px 16px;font-size:12.5px}
+  .kv dt{color:var(--dim2);font-size:11.5px}
+  .kv dd{color:var(--text);font-family:var(--mono);font-size:11.5px;word-break:break-all}
+
+  .sig{
+    margin:30px 0 8px;display:flex;align-items:center;gap:11px;
+    font-size:10.5px;letter-spacing:.1em;color:var(--dim2);text-transform:uppercase;
+  }
+  .sig::before{content:"";width:20px;height:1px;background:rgba(255,255,255,.14)}
+
+  .toast{
+    position:fixed;left:50%;bottom:56px;transform:translate(-50%,14px);
+    background:#16181c;border:1px solid var(--line);border-radius:11px;
+    padding:10px 18px;font-size:12.5px;color:var(--text);
+    box-shadow:0 16px 40px rgba(0,0,0,.6);opacity:0;pointer-events:none;
+    transition:.22s;z-index:40;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:820px){
+    .shell{grid-template-columns:1fr;padding:0 18px 88px}
+    nav{position:static;flex-direction:row;overflow:auto;gap:6px;padding:16px 0 0}
+    .nav-item{white-space:nowrap}
+    .nav-item .bar,.nav-sep{display:none}
+    main{padding:18px 0 0}
+    header{padding:13px 18px;gap:10px}
+    .device-chip{display:none}
+    .dpi-meta{margin-left:0;width:100%}
+    .brow{grid-template-columns:32px 1fr;row-gap:8px}
+    .brow .ctl{grid-column:1 / -1}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24"><path d="M12 3.5c-3.6 0-6 2.6-6 6.2v4.6c0 3.6 2.4 6.2 6 6.2s6-2.6 6-6.2V9.7c0-3.6-2.4-6.2-6-6.2Z"/><path d="M12 3.8v6.4"/></svg>
+      </div>
+      <h1>EVNIA WEB DRIVER<small>SPK9418 · WEBHID</small></h1>
+    </div>
+    <div class="device-chip">
+      <span class="dot" id="chipDot"></span>
+      <span id="chipText">未连接设备</span>
+    </div>
+    <button class="btn primary" id="connectBtn">连接鼠标</button>
+  </header>
+
+  <div class="shell">
+    <nav>
+      <div class="nav-item active" data-tab="dpi">
+        <svg viewBox="0 0 24 24"><path d="M4 18V9m5 9V5m5 13v-7m5 7V8"/></svg>
+        <span>灵敏度</span><i class="bar"></i>
+      </div>
+      <div class="nav-item" data-tab="perf">
+        <svg viewBox="0 0 24 24"><path d="M12 20a8 8 0 1 0-8-8"/><path d="M12 12l4.5-4.5"/><circle cx="12" cy="12" r="1.4"/></svg>
+        <span>性能</span><i class="bar"></i>
+      </div>
+      <div class="nav-item" data-tab="buttons">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="11" rx="3.5"/><path d="M9 10v4m6-4v4"/></svg>
+        <span>按键</span><i class="bar"></i>
+      </div>
+      <div class="nav-sep">TOOLS</div>
+      <div class="nav-item" data-tab="lab">
+        <svg viewBox="0 0 24 24"><path d="M8 4h8M9 4v6.5L5.4 17a2 2 0 0 0 1.7 3h9.8a2 2 0 0 0 1.7-3L15 10.5V4"/><path d="M7.5 14h9"/></svg>
+        <span>协议实验室</span><i class="bar"></i>
+      </div>
+      <div class="nav-item" data-tab="about">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 8.2v.1"/></svg>
+        <span>说明</span><i class="bar"></i>
+      </div>
+    </nav>
+
+    <main>
+
+      <!-- ============ DPI ============ -->
+      <section class="panel active" id="panel-dpi">
+        <div class="page-head">
+          <h2>灵敏度</h2>
+          <p>最多 6 档 DPI，每档 50–12000，步进 50；可设定其中 1–5 档启用，DPI 键只在启用档位间循环。</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="dpi-hero">
+            <div class="dpi-readout">
+              <span class="num" id="dpiBig">1600</span>
+              <span class="unit">DPI</span>
+            </div>
+            <div class="dpi-meta">
+              <div class="meta-cell">
+                <label>启用档位</label>
+                <div class="seg mini" id="levelSeg"></div>
+              </div>
+              <div class="meta-cell">
+                <label>当前档位</label>
+                <div class="v" id="curLevel">第 3 档</div>
+              </div>
+            </div>
+          </div>
+          <div class="slots" id="slots"></div>
+        </div>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <div class="hint">
+            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
+            <div>点档位卡片里的数字可精确输入；拖动滑条实时写入。鼠标上的 DPI 键会在这几档之间循环。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PERF ============ -->
+      <section class="panel" id="panel-perf">
+        <div class="page-head">
+          <h2>性能</h2>
+          <p>与传感器追踪相关的硬件参数。</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="row">
+            <div class="txt">
+              <b>静默高度 LOD</b>
+              <span>鼠标抬离桌面多高后停止追踪。越低越适合大幅甩枪。</span>
+            </div>
+            <div class="ctl">
+              <div class="seg" id="lodSeg">
+                <button data-lod="1">1 mm</button>
+                <button data-lod="2">2 mm</button>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>回报率</b>
+              <span>该型号固件锁定 1000 Hz，驱动层不可调。</span>
+            </div>
+            <div class="ctl">
+              <span class="locknote">
+                <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+                1000 Hz
+              </span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>双击速度 / 滚轮行数</b>
+              <span>这两项属于 Windows 系统设置，由系统接管，不在鼠标板载配置里。</span>
+            </div>
+            <div class="ctl">
+              <span class="locknote">系统控制</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <div class="card-head"><h3>硬件</h3><span>固件 V214</span></div>
+          <div class="kv">
+            <dt>传感器</dt><dd>PixArt PAW3311</dd>
+            <dt>主控</dt><dd>易兆微 YC312x（YC3121）*</dd>
+            <dt>最高 DPI</dt><dd>12 000</dd>
+            <dt>最大速度</dt><dd>300 IPS</dd>
+            <dt>最大加速度</dt><dd>35 G</dd>
+            <dt>回报率</dt><dd>1000 Hz（USB 全速 1 ms 端点）</dd>
+          </div>
+          <div class="hint" style="margin-top:14px">
+            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
+            <div>* 主控由固件 BLE SDK 特征与 152 KB 镜像容量推断（YC3121 为三模键鼠芯片），未拆机验证。回报率上限由 USB 端点间隔决定，非驱动限制。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BUTTONS ============ -->
+      <section class="panel" id="panel-buttons">
+        <div class="page-head">
+          <h2>按键</h2>
+          <p>把物理按键映射到鼠标、键盘或多媒体功能。键码取自设备固件，写入即生效；宏录制未开放。</p>
+        </div>
+        <div class="card card-pad">
+          <div id="btnList"></div>
+        </div>
+        <div class="card card-pad" style="margin-top:14px">
+          <div class="hint warn">
+            <svg viewBox="0 0 24 24"><path d="M12 6.5 4.5 19h15L12 6.5Z"/><path d="M12 11v3.5M12 16.8v.1"/></svg>
+            <div>把「左键」改成其它功能后，将无法用鼠标点击恢复。请确保手边有键盘，或提前把功能设回左键。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LAB ============ -->
+      <section class="panel" id="panel-lab">
+        <div class="page-head">
+          <h2>协议实验室</h2>
+          <p>直接查看和发送 64 字节 HID 报文。适合排查问题或继续逆向其它功能。</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>报文</h3><span id="pktKind">DPI 配置页</span></div>
+          <textarea id="hexBox" spellcheck="false"></textarea>
+          <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" id="loadDpi">载入 DPI 报文</button>
+            <button class="btn" id="loadBtn">载入按键报文</button>
+            <button class="btn primary" id="sendRaw">发送</button>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>设备应答</h3><span>0xAA = ACK</span></div>
+          <div class="log" id="ackLog"><div><span class="t">--:--:--</span><span>等待写入…</span></div></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>设备信息</h3></div>
+          <div class="kv" id="diagKv">
+            <dt>状态</dt><dd>未连接</dd>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ABOUT ============ -->
+      <section class="panel" id="panel-about">
+        <div class="page-head">
+          <h2>说明</h2>
+          <p>一个没有安装包、没有后台进程、没有登录的鼠标驱动。</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>为什么是网页</h3></div>
+          <p style="font-size:12.5px;line-height:1.85;color:var(--dim)">
+            官方驱动是一个 180 MB 的 Electron 外壳加一个 .NET 本地服务。而这只鼠标的全部可调参数，
+            本质上就是几十条 64 字节的 HID 报文。浏览器自带的 WebHID 就能直接发这些报文，
+            所以整个驱动可以是一个 HTML 文件。
+          </p>
+        </div>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <div class="card-head"><h3>已知限制</h3></div>
+          <div class="kv">
+            <dt>读回设备状态</dt><dd>固件未开放查询命令，本地保存上次写入值</dd>
+            <dt>RGB 灯效</dt><dd>该型号无灯效控制（驱动内 SupEffect=false）</dd>
+            <dt>宏 / 配置档</dt><dd>宏走独立存储区，尚未逆向；板载只有 1 组配置</dd>
+            <dt>浏览器</dt><dd>Chrome / Edge 89+，需 HTTPS 或 localhost</dd>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <div class="card-head"><h3>在别的电脑上用</h3></div>
+          <div class="kv">
+            <dt>在线版</dt><dd>把目录发布到静态托管（GitHub Pages 等），打开 HTTPS 网址即用</dd>
+            <dt>便携包</dt><dd>解压后双击 start.bat —— 没有 Node / Python 也能跑，用系统自带 PowerShell 起服务</dd>
+            <dt>手动</dt><dd>node serve.js 或 python -m http.server 8765，再访问 127.0.0.1:8765</dd>
+            <dt>为什么</dt><dd>WebHID 只在 HTTPS 或 localhost 下可用，file:// 不算安全上下文</dd>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <div class="card-head"><h3>配置</h3></div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <button class="btn" id="exportCfg">导出 JSON</button>
+            <button class="btn" id="importCfg">导入 JSON</button>
+            <button class="btn ghost" id="resetCfg">恢复默认</button>
+            <input type="file" id="fileInput" accept="application/json" hidden />
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <div class="hint">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
+            <div>所有配置只存在这台电脑的浏览器 localStorage 里，不上传、不联网。非官方工具，与飞利浦 / Evnia 无关。</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="sig">纯前端 WebHID · 无安装包 · 无后台进程 · 配置仅存本地 · v1.0.0</div>
+    </main>
+  </div>
+
+  <div class="statusbar">
+    <div class="seg-dot"><span class="dot" id="barDot"></span><span id="barText">未连接</span></div>
+    <div class="right">
+      <div class="sync" id="syncState"><span class="sdot"></span><span id="syncText">待命</span></div>
+      <span id="clock">--:--:--</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const VID = 0x25AA;
+  const STORAGE_KEY = "evnia.spk9418.cfg.v1";
+  const PIDS = { 0x2011: "有线 USB", 0x2012: "2.4G 无线" };
+
+  // 已验证的功能码：写入值 = [类别, 码 lo, 码 hi, 0]
+  const FUNCS = [
+    { id: "left",        label: "左键",      cat: 0x20, code: 0x0001 },
+    { id: "right",       label: "右键",      cat: 0x20, code: 0x0002 },
+    { id: "middle",      label: "中键",      cat: 0x20, code: 0x0004 },
+    { id: "back",        label: "后退",      cat: 0x20, code: 0x0008 },
+    { id: "forward",     label: "前进",      cat: 0x20, code: 0x0010 },
+    { id: "dblclick",    label: "双击",      cat: 0x22, code: 0x0001 },
+    { id: "scrollUp",    label: "向上滚动",  cat: 0x21, code: 0x0138 },
+    { id: "scrollDown",  label: "向下滚动",  cat: 0x21, code: 0xFF38 },
+    { id: "scrollLeft",  label: "向左滚动",  cat: 0x21, code: 0xFFF8 },
+    { id: "scrollRight", label: "向右滚动",  cat: 0x21, code: 0x01F8 },
+    // 0xF0 类是 [F0][01][方向] 三个独立字节，不是 16 位小端码
+    { id: "dpiUp",       label: "DPI +",     cat: 0xF0, code: 0x0101 },
+    { id: "dpiDown",     label: "DPI −",     cat: 0xF0, code: 0x0201 },
+    { id: "dpiCycle",    label: "DPI 循环",  cat: 0x21, code: 0x0055 },
+    { id: "none",        label: "禁用",      cat: 0x00, code: 0x0000 },
+  ];
+  const FUNC_MAP = Object.fromEntries(FUNCS.map((f) => [f.id, f]));
+
+  // 键盘键：HID Usage ID。写入值 = [0x10, 修饰键, 键码, 0]
+  const KEYS = [
+    ["A", 4], ["B", 5], ["C", 6], ["D", 7], ["E", 8], ["F", 9], ["G", 10], ["H", 11],
+    ["I", 12], ["J", 13], ["K", 14], ["L", 15], ["M", 16], ["N", 17], ["O", 18], ["P", 19],
+    ["Q", 20], ["R", 21], ["S", 22], ["T", 23], ["U", 24], ["V", 25], ["W", 26], ["X", 27],
+    ["Y", 28], ["Z", 29],
+    ["1", 30], ["2", 31], ["3", 32], ["4", 33], ["5", 34], ["6", 35], ["7", 36], ["8", 37],
+    ["9", 38], ["0", 39],
+    ["Enter", 40], ["Esc", 41], ["Backspace", 42], ["Tab", 43], ["Space", 44],
+    ["-", 45], ["=", 46], ["[", 47], ["]", 48], ["\\", 49], [";", 51], ["'", 52],
+    ["`", 53], [",", 54], [".", 55], ["/", 56], ["CapsLock", 57],
+    ["F1", 58], ["F2", 59], ["F3", 60], ["F4", 61], ["F5", 62], ["F6", 63],
+    ["F7", 64], ["F8", 65], ["F9", 66], ["F10", 67], ["F11", 68], ["F12", 69],
+    ["PrtSc", 70], ["ScrollLock", 71], ["Pause", 72], ["Insert", 73], ["Home", 74],
+    ["PageUp", 75], ["Delete", 76], ["End", 77], ["PageDown", 78],
+    ["→", 79], ["←", 80], ["↓", 81], ["↑", 82],
+    ["NumLock", 83], ["Num /", 84], ["Num *", 85], ["Num -", 86], ["Num +", 87],
+    ["Num Enter", 88], ["Num 1", 89], ["Num 2", 90], ["Num 3", 91], ["Num 4", 92],
+    ["Num 5", 93], ["Num 6", 94], ["Num 7", 95], ["Num 8", 96], ["Num 9", 97],
+    ["Num 0", 98], ["Num .", 99],
+    ["左 Ctrl", 0xE0], ["左 Shift", 0xE1], ["左 Alt", 0xE2], ["左 Win", 0xE3],
+    ["右 Ctrl", 0xE4], ["右 Shift", 0xE5], ["右 Alt", 0xE6], ["右 Win", 0xE7],
+  ];
+
+  // 多媒体键：HID Consumer Usage。写入值 = [0x30, 码 lo, 码 hi, 0]
+  const MEDIA = [
+    ["静音", 0xE2], ["音量 −", 0xEA], ["音量 +", 0xE9],
+    ["上一曲", 0xB6], ["下一曲", 0xB5], ["播放 / 暂停", 0xCD], ["停止", 0xB7],
+  ];
+
+  const BUTTON_META = [
+    { n: 1, name: "左键",   hint: "Button 1" },
+    { n: 2, name: "右键",   hint: "Button 2" },
+    { n: 3, name: "中键",   hint: "Button 3" },
+    { n: 4, name: "后退键", hint: "Button 4" },
+    { n: 5, name: "前进键", hint: "Button 5" },
+    { n: 6, name: "DPI 键", hint: "Button 6" },
+  ];
+
+  const DEFAULT_STATE = {
+    dpi: [400, 800, 1200, 1600, 3200, 6400],
+    levels: 5,      // 启用档位数 1–5，写入时报文里是 levels + 1
+    active: 3,      // 当前档位，0 基
+    lod: 1,
+    // 索引 0 保留，1..8 对应 8 个按键位
+    slots: [null, "left", "right", "middle", "back", "forward", "dpiCycle", "scrollUp", "scrollDown"],
+  };
+
+  // 把槽位值解析成 {cat, code} 或 {cat, mod, usage}
+  function slotFunc(id) {
+    if (typeof id === "string") {
+      if (id.startsWith("k:")) {
+        const [usage, mod] = id.slice(2).split(".").map(Number);
+        return { cat: 0x10, mod: mod || 0, usage: usage || 0 };
+      }
+      if (id.startsWith("mm:")) return { cat: 0x30, code: Number(id.slice(3)) || 0 };
+      if (FUNC_MAP[id]) return FUNC_MAP[id];
+    }
+    return FUNC_MAP.none;
+  }
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  let state = loadState();
+  let device = null;
+  let pendingAck = null;
+  let ackTimer = null;
+  let dpiTimer = null;
+  let btnTimer = null;
+
+  /* ---------------- state ---------------- */
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      const s = JSON.parse(raw);
+      const dpi = Array.isArray(s.dpi) && s.dpi.length === 6
+        ? s.dpi.map((v) => clampDpi(Number(v)))
+        : DEFAULT_STATE.dpi.slice();
+      const levels = Math.min(5, Math.max(1, Number(s.levels) || 5));
+      return {
+        dpi,
+        levels,
+        active: Math.min(levels - 1, Math.max(0, Number(s.active) || 0)),
+        lod: s.lod === 2 ? 2 : 1,
+        slots: Array.isArray(s.slots) && s.slots.length === 9 ? s.slots : DEFAULT_STATE.slots.slice(),
+      };
+    } catch {
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  const clampDpi = (v) => {
+    if (!Number.isFinite(v)) return 400;
+    return Math.min(12000, Math.max(50, Math.round(v / 50) * 50));
+  };
+
+  /* ---------------- packets ---------------- */
+
+  function dpiPacket(s) {
+    const p = new Uint8Array(64);
+    p.set([0x55, 0x0f, 0xae, 0x0a, 0x2e, 0x01, 0x01, 0x00, 0x00, 0x00, 0x04], 0);
+    p[11] = (s.levels + 1) & 0xff;  // 启用档位数 + 1（官方驱动同款编码）
+    p[12] = (s.active + 1) & 0xff;  // 当前档位，1 基
+    for (let i = 0; i < 6; i++) {
+      const v = s.dpi[i] & 0xffff;
+      p[13 + i * 2] = v & 0xff;
+      p[14 + i * 2] = (v >> 8) & 0xff;
+    }
+    p[49] = s.lod;
+    p[50] = 0x01; p[51] = 0x0a; p[52] = 0xff; p[53] = 0xff;
+    return p;
+  }
+
+  function buttonPacket(s) {
+    const p = new Uint8Array(64);
+    p.set([0x55, 0x09, 0xa5, 0x22, 0x20], 0);
+    for (let n = 0; n <= 8; n++) {
+      const f = n === 0 ? { cat: 0x20, code: 0 } : slotFunc(s.slots[n]);
+      const o = 4 + n * 4;
+      p[o] = f.cat;
+      if (f.cat === 0x10) {
+        p[o + 1] = f.mod & 0xff;     // 修饰键位图
+        p[o + 2] = f.usage & 0xff;   // HID 键码
+      } else {
+        p[o + 1] = f.code & 0xff;
+        p[o + 2] = (f.code >> 8) & 0xff;
+      }
+      p[o + 3] = 0x00;
+    }
+    return p;
+  }
+
+  const toHex = (arr, sep = " ") =>
+    Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join(sep);
+  const fromHex = (str) => {
+    const clean = str.replace(/0x/gi, "").replace(/[^0-9a-fA-F]/g, "");
+    if (clean.length % 2) throw new Error("十六进制位数不是偶数");
+    const out = new Uint8Array(clean.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.substr(i * 2, 2), 16);
+    return out;
+  };
+
+  /* ---------------- WebHID ---------------- */
+
+  function hidSupported() {
+    return typeof navigator !== "undefined" && !!navigator.hid;
+  }
+
+  function vendorCollection(dev) {
+    if (!dev.collections) return null;
+    for (const c of dev.collections) {
+      if (c.usagePage === 0xff01) return c;
+      const kids = c.children || [];
+      for (const k of kids) if (k.usagePage === 0xff01) return k;
+    }
+    return null;
+  }
+
+  async function pickAndOpen(devs) {
+    for (const d of devs) {
+      if (d.vendorId !== VID) continue;
+      if (!d.opened) {
+        try { await d.open(); } catch { continue; }
+      }
+      if (vendorCollection(d)) return d;
+    }
+    for (const d of devs) {
+      if (d.opened) return d;
+      try { await d.open(); return d; } catch {}
+    }
+    return null;
+  }
+
+  async function connect() {
+    if (!hidSupported()) {
+      toast("当前浏览器不支持 WebHID，请用 Chrome / Edge");
+      return;
+    }
+    let devs = [];
+    try {
+      devs = await navigator.hid.requestDevice({ filters: [{ vendorId: VID }] });
+    } catch (e) {
+      toast("设备选择被取消");
+      return;
+    }
+    if (!devs || !devs.length) { toast("没有选择设备"); return; }
+
+    const target = await pickAndOpen(devs);
+    if (!target) { toast("打开设备失败"); return; }
+    bindDevice(target);
+  }
+
+  function bindDevice(dev) {
+    if (device) {
+      try { device.removeEventListener("inputreport", onInputReport); } catch {}
+    }
+    device = dev;
+    dev.addEventListener("inputreport", onInputReport);
+    dev.addEventListener("disconnect", () => { unbind("设备已断开"); });
+    dev.addEventListener("close", () => { if (device === dev) unbind("设备已关闭"); });
+
+    const pid = dev.productId;
+    const kind = PIDS[pid] || "未知连接";
+    const name = (dev.productName || "SPK9418").replace(/^Philips Evnia /, "");
+    $("#chipText").innerHTML = `<b>${escapeHtml(name)}</b> · ${kind}`;
+    $("#barText").textContent = `${name} · ${kind}`;
+    $("#chipDot").classList.add("on");
+    $("#barDot").classList.add("on");
+    $("#connectBtn").textContent = "重新连接";
+    setSync("idle", "已连接");
+    renderDiagnostics();
+    toast("已连接 · " + kind);
+  }
+
+  function unbind(msg) {
+    device = null;
+    $("#chipText").textContent = "未连接设备";
+    $("#barText").textContent = "未连接";
+    $("#chipDot").classList.remove("on");
+    $("#barDot").classList.remove("on");
+    $("#connectBtn").textContent = "连接鼠标";
+    setSync("idle", "待命");
+    renderDiagnostics();
+    if (msg) toast(msg);
+  }
+
+  function onInputReport(e) {
+    const d = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
+    if (d[0] === 0xaa) {
+      logAck(d);
+      if (pendingAck) {
+        const resolve = pendingAck;
+        pendingAck = null;
+        clearTimeout(ackTimer);
+        resolve({ ok: true, data: d });
+      }
+    }
+  }
+
+  function waitAck(ms = 700) {
+    return new Promise((resolve) => {
+      pendingAck = resolve;
+      clearTimeout(ackTimer);
+      ackTimer = setTimeout(() => {
+        if (pendingAck) { pendingAck = null; resolve({ ok: false }); }
+      }, ms);
+    });
+  }
+
+  async function send(packet, label) {
+    if (!device || !device.opened) { toast("请先连接鼠标"); return false; }
+    if (packet.length !== 64) { toast("报文长度必须是 64 字节"); return false; }
+    setSync("busy", "写入中");
+    const t0 = performance.now();
+    const ackPromise = waitAck(800);
+    try {
+      await device.sendReport(0, packet);
+    } catch (err) {
+      const info = guessReport();
+      if (info && info.reportId !== 0) {
+        try { await device.sendReport(info.reportId, packet); }
+        catch (e2) { setSync("bad", "写入失败"); toast("发送失败：" + err.message); return false; }
+      } else {
+        setSync("bad", "写入失败");
+        toast("发送失败：" + err.message);
+        return false;
+      }
+    }
+    const ack = await ackPromise;
+    const ms = Math.round(performance.now() - t0);
+    if (ack.ok) {
+      setSync("ok", `已写入 ${ms} ms`);
+      return true;
+    }
+    setSync("bad", "无应答");
+    toast("未收到应答，写入可能仍然生效");
+    return false;
+  }
+
+  function guessReport() {
+    if (!device || !device.collections) return null;
+    for (const c of device.collections) {
+      for (const r of c.outputReports || []) {
+        if (r.reportId !== undefined) return r;
+      }
+    }
+    return null;
+  }
+
+  /* ---------------- writers ---------------- */
+
+  function scheduleDpi() {
+    saveState();
+    renderDpiReadout();
+    clearTimeout(dpiTimer);
+    dpiTimer = setTimeout(() => send(dpiPacket(state), "DPI"), 200);
+  }
+
+  function scheduleButtons() {
+    saveState();
+    clearTimeout(btnTimer);
+    btnTimer = setTimeout(() => send(buttonPacket(state), "按键"), 160);
+  }
+
+  function scheduleLod() {
+    saveState();
+    clearTimeout(dpiTimer);
+    dpiTimer = setTimeout(() => send(dpiPacket(state), "LOD"), 160);
+  }
+
+  /* ---------------- render ---------------- */
+
+  function renderDpiReadout() {
+    $("#dpiBig").textContent = state.dpi[state.active] ?? "—";
+    $("#curLevel").textContent = `第 ${state.active + 1} 档`;
+    $$(".slot").forEach((el, i) => {
+      el.classList.toggle("current", i === state.active);
+      el.classList.toggle("off", i >= state.levels);
+    });
+  }
+
+  function renderLevels() {
+    const seg = $("#levelSeg");
+    if (!seg.children.length) {
+      for (let i = 1; i <= 5; i++) {
+        const b = document.createElement("button");
+        b.dataset.lv = String(i);
+        b.textContent = String(i);
+        b.addEventListener("click", () => {
+          state.levels = i;
+          if (state.active > i - 1) state.active = i - 1;
+          renderLevels();
+          renderDpiReadout();
+          scheduleDpi();
+        });
+        seg.appendChild(b);
+      }
+    }
+    $$("#levelSeg button").forEach((b) => {
+      b.classList.toggle("on", Number(b.dataset.lv) === state.levels);
+    });
+  }
+
+  function renderSlots() {
+    const wrap = $("#slots");
+    wrap.innerHTML = "";
+    for (let i = 0; i < 6; i++) {
+      const el = document.createElement("div");
+      el.className = "slot";
+      el.innerHTML = `
+        <div class="slot-top">
+          <span class="slot-idx">${i + 1}</span>
+          <span class="slot-label">LEVEL ${i + 1}</span>
+          <span class="slot-now">当前</span>
+        </div>
+        <div class="slot-value">
+          <input type="text" inputmode="numeric" value="${state.dpi[i]}" data-i="${i}" />
+          <span class="u">DPI</span>
+        </div>
+        <input type="range" min="50" max="12000" step="50" value="${state.dpi[i]}" data-range="${i}" />
+      `;
+      wrap.appendChild(el);
+    }
+
+    $$("#slots input[type=range]").forEach((r) => {
+      r.addEventListener("input", () => {
+        const i = Number(r.dataset.range);
+        state.dpi[i] = clampDpi(Number(r.value));
+        const box = $(`#slots input[data-i="${i}"]`);
+        if (box) box.value = state.dpi[i];
+        scheduleDpi();
+      });
+    });
+
+    $$("#slots input[data-i]").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        const i = Number(inp.dataset.i);
+        state.dpi[i] = clampDpi(Number(inp.value));
+        inp.value = state.dpi[i];
+        const r = $(`#slots input[data-range="${i}"]`);
+        if (r) r.value = state.dpi[i];
+        scheduleDpi();
+      });
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") inp.blur(); });
+    });
+
+    $$(".slot").forEach((el, i) => {
+      el.addEventListener("click", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        state.active = i;
+        renderDpiReadout();
+        scheduleDpi();
+      });
+    });
+  }
+
+  function renderLod() {
+    $$("#lodSeg button").forEach((b) => {
+      b.classList.toggle("on", Number(b.dataset.lod) === state.lod);
+      b.classList.toggle("accent", Number(b.dataset.lod) === state.lod);
+    });
+  }
+
+  function renderButtons() {
+    const wrap = $("#btnList");
+    wrap.innerHTML = "";
+    const opt = (id, label, cur) =>
+      `<option value="${id}"${id === cur ? " selected" : ""}>${label}</option>`;
+    for (const meta of BUTTON_META) {
+      const row = document.createElement("div");
+      row.className = "brow";
+      const cur = state.slots[meta.n] || "none";
+      const mouse = FUNCS.filter((f) => !(meta.n === 1 && f.id === "none"))
+        .map((f) => opt(f.id, f.label, cur)).join("");
+      const keys = KEYS.map(([label, usage]) => opt("k:" + usage, label, cur)).join("");
+      const media = MEDIA.map(([label, code]) => opt("mm:" + code, label, cur)).join("");
+      row.innerHTML = `
+        <div class="ico">B${meta.n}</div>
+        <div class="nm"><b>${meta.name}</b><span>${meta.hint}</span></div>
+        <div class="ctl">
+          <select data-n="${meta.n}">
+            <optgroup label="鼠标">${mouse}</optgroup>
+            <optgroup label="键盘">${keys}</optgroup>
+            <optgroup label="多媒体">${media}</optgroup>
+          </select>
+        </div>
+      `;
+      wrap.appendChild(row);
+    }
+    $$("#btnList select").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        state.slots[Number(sel.dataset.n)] = sel.value;
+        scheduleButtons();
+      });
+    });
+  }
+
+  function renderDiagnostics() {
+    const kv = $("#diagKv");
+    if (!device) {
+      kv.innerHTML = `<dt>状态</dt><dd>未连接</dd>`;
+      return;
+    }
+    const col = vendorCollection(device);
+    const reports = col ? (col.outputReports || []) : [];
+    const rep = reports[0] || {};
+    kv.innerHTML = `
+      <dt>产品</dt><dd>${escapeHtml(device.productName || "—")}</dd>
+      <dt>VID / PID</dt><dd>0x${device.vendorId.toString(16)} / 0x${device.productId.toString(16)}</dd>
+      <dt>连接方式</dt><dd>${PIDS[device.productId] || "未知"}</dd>
+      <dt>顶层集合</dt><dd>${device.collections.length} 个</dd>
+      <dt>厂商集合</dt><dd>${col ? `usagePage 0x${col.usagePage.toString(16)} · usage 0x${(col.usage || 0).toString(16)}` : "未找到 0xFF01"}</dd>
+      <dt>输出报告</dt><dd>reportId ${rep.reportId ?? "—"} · ${rep.items ? rep.items.length + " 字段" : "—"}</dd>
+    `;
+  }
+
+  function setSync(kind, text) {
+    const el = $("#syncState");
+    el.className = "sync" + (kind === "ok" ? " ok" : kind === "bad" ? " bad" : kind === "busy" ? " busy" : "");
+    $("#syncText").textContent = text;
+  }
+
+  function logAck(d) {
+    const log = $("#ackLog");
+    if (log.dataset.blank !== "0") { log.innerHTML = ""; log.dataset.blank = "0"; }
+    const row = document.createElement("div");
+    const t = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    row.innerHTML = `<span class="t">${t}</span><span class="ok">ACK</span><span class="hx">${toHex(d)}</span>`;
+    log.prepend(row);
+    while (log.children.length > 24) log.lastChild.remove();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  /* ---------------- wiring ---------------- */
+
+  function activateTab(tab) {
+    const item = $(`.nav-item[data-tab="${tab}"]`);
+    if (!item) return;
+    $$(".nav-item").forEach((n) => n.classList.toggle("active", n === item));
+    $$(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tab));
+  }
+
+  $$(".nav-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      activateTab(item.dataset.tab);
+      try { history.replaceState(null, "", "#" + item.dataset.tab); } catch {}
+    });
+  });
+
+  $("#connectBtn").addEventListener("click", connect);
+
+  $$("#lodSeg button").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.lod = Number(b.dataset.lod);
+      renderLod();
+      scheduleLod();
+    });
+  });
+
+  $("#loadDpi").addEventListener("click", () => {
+    $("#hexBox").value = toHex(dpiPacket(state));
+    $("#pktKind").textContent = "DPI 配置页";
+  });
+  $("#loadBtn").addEventListener("click", () => {
+    $("#hexBox").value = toHex(buttonPacket(state));
+    $("#pktKind").textContent = "按键矩阵页";
+  });
+  $("#sendRaw").addEventListener("click", async () => {
+    let pkt;
+    try { pkt = fromHex($("#hexBox").value); }
+    catch (e) { toast(e.message); return; }
+    if (pkt.length !== 64) { toast(`需要 64 字节，当前 ${pkt.length}`); return; }
+    await send(pkt, "原始报文");
+  });
+
+  $("#exportCfg").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "evnia-spk9418.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $("#importCfg").addEventListener("click", () => $("#fileInput").click());
+  $("#fileInput").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const s = JSON.parse(await f.text());
+      const levels = Math.min(5, Math.max(1, Number(s.levels) || 5));
+      state = {
+        dpi: (s.dpi || DEFAULT_STATE.dpi).map(clampDpi),
+        levels,
+        active: Math.min(levels - 1, Math.max(0, Number(s.active) || 0)),
+        lod: s.lod === 2 ? 2 : 1,
+        slots: Array.isArray(s.slots) && s.slots.length === 9 ? s.slots : DEFAULT_STATE.slots.slice(),
+      };
+      saveState();
+      renderAll();
+      await send(dpiPacket(state), "DPI");
+      await send(buttonPacket(state), "按键");
+      toast("配置已导入并写入");
+    } catch (err) {
+      toast("导入失败：" + err.message);
+    }
+    e.target.value = "";
+  });
+  $("#resetCfg").addEventListener("click", async () => {
+    state = structuredClone(DEFAULT_STATE);
+    saveState();
+    renderAll();
+    if (device) {
+      await send(dpiPacket(state), "DPI");
+      await send(buttonPacket(state), "按键");
+    }
+    toast("已恢复默认");
+  });
+
+  function renderAll() {
+    renderSlots();
+    renderDpiReadout();
+    renderLevels();
+    renderLod();
+    renderButtons();
+    renderDiagnostics();
+    $("#hexBox").value = toHex(dpiPacket(state));
+  }
+
+  /* ---------------- boot ---------------- */
+
+  function tick() {
+    $("#clock").textContent = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+  }
+
+  async function boot() {
+    renderAll();
+    const hash = (location.hash || "").replace("#", "");
+    if (hash) activateTab(hash);
+    tick();
+    setInterval(tick, 1000);
+
+    if (!hidSupported()) {
+      $("#chipText").textContent = "浏览器不支持 WebHID";
+      $("#connectBtn").disabled = true;
+      setSync("bad", "需要 Chrome / Edge");
+      return;
+    }
+
+    try {
+      const granted = await navigator.hid.getDevices();
+      const prev = granted.filter((d) => d.vendorId === VID);
+      if (prev.length) {
+        const target = await pickAndOpen(prev);
+        if (target) bindDevice(target);
+      }
+    } catch {}
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

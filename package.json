@@ -1,0 +1,23 @@
+{
+  "name": "evnia-web-driver",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A single-file WebHID driver for the Philips Evnia SPK9418 gaming mouse",
+  "keywords": [
+    "webhid",
+    "hid",
+    "mouse",
+    "driver",
+    "evnia",
+    "spk9418"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "start": "node serve.js",
+    "serve": "node serve.js",
+    "bridge": "node bridge/apply.js"
+  },
+  "optionalDependencies": {
+    "node-hid": "^3.4.0"
+  }
+}

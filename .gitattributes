@@ -1,0 +1,13 @@
+# Normalize line endings so the shell launchers keep working after a checkout
+# on any platform.
+* text=auto eol=lf
+
+# Windows-only files stay CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary

@@ -46,13 +46,13 @@ function slotRecord(id) {
 }
 
 const DEFAULTS = {
-  dpi: [400, 800, 1200, 1600, 3200, 6400],
+  dpi: [400, 800, 1600, 3200, 6400],
   levels: 5,
-  active: 3,
+  active: 2,
   lod: 1,
   rate: 3,       // 0=125 1=250 2=500 3=1000 Hz
   debounce: 10,  // 1–30 ms
-  sleep: 255,    // 深度休眠分钟数，255 = 不自动
+  sleep: 255,    // 自动休眠分钟数，255 = 不自动
   slots: [null, "left", "right", "middle", "back", "forward", "dpiCycle", "scrollUp", "scrollDown"],
 };
 
@@ -62,7 +62,12 @@ function dpiPacket(s) {
   p[10] = ((Number.isInteger(s.rate) ? s.rate : 3) + 1) & 0xff;  // 回报率档位 + 1
   p[11] = ((Number(s.levels) || 5) + 1) & 0xff;
   p[12] = (s.active + 1) & 0xff;
-  for (let i = 0; i < 6; i++) p.writeUInt16LE(s.dpi[i] & 0xffff, 13 + i * 2);
+  const arr = Array.isArray(s.dpi) && s.dpi.length ? s.dpi : DEFAULTS.dpi;
+  for (let i = 0; i < 6; i++) {
+    // 设备只有 5 档，第 6 个 uint16 保留，镜像最后一个有效值
+    const v = i < arr.length ? arr[i] : arr[arr.length - 1];
+    p.writeUInt16LE(v & 0xffff, 13 + i * 2);
+  }
   p[49] = s.lod;
   p[50] = 0x01;
   p[51] = Math.min(30, Math.max(1, Number(s.debounce) || 10));
@@ -137,5 +142,5 @@ function exchange(dev, packet) {
 
   dev.close();
   console.log("完成。DPI:", state.dpi.join(" / "), "| 启用", state.levels, "档 | 当前第", state.active + 1, "档 | LOD", state.lod, "mm");
-  console.log("去抖:", state.debounce, "ms | 深睡:", state.sleep === 255 ? "不自动" : state.sleep + " 分钟", "| 回报率档位:", state.rate);
+  console.log("去抖:", state.debounce, "ms | 休眠:", state.sleep === 255 ? "不自动" : state.sleep + " 分钟", "| 回报率档位:", state.rate);
 })().catch((e) => { console.error("失败:", e.message); process.exit(1); });

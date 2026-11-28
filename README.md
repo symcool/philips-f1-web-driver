@@ -2,7 +2,7 @@
 
 # Evnia Web Driver
 
-**飞利浦 Evnia SPK9418 的网页驱动 —— 一个 HTML 文件，替掉 180 MB 的官方套件。**
+**飞利浦 F1（Evnia SPK9418）的网页驱动 —— 一个 HTML 文件，替掉 144 MB 的官方套件。**
 
 [![License](https://img.shields.io/badge/license-MIT-5d8c00)](LICENSE)
 [![Chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge-89%2B-1a73e8)](https://caniuse.com/webhid)
@@ -14,7 +14,7 @@
 
 ## 这是什么
 
-官方的 Evnia Precision Center 是一套 180 MB 的 Electron 外壳 + .NET 本地服务 + 内核过滤驱动，
+官方的 Evnia Precision Center 是一套 144 MB 的 Electron 外壳 + .NET 本地服务 + 内核过滤驱动，
 装完还要常驻一个后台进程。但这只鼠标所有可调的东西，本质上就是几十条 64 字节的 HID 报文 ——
 浏览器自带的 **WebHID** 就能直接发。
 

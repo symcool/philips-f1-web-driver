@@ -40,6 +40,10 @@ if (!mice.length) {
 
 const target = mice[0];
 console.log(`设备：${target.product || "未知"}  (${target.path})`);
+if (process.platform === "win32") {
+  console.log("提示：Windows 默认不允许 node-hid 读取鼠标顶层集合（ReadFile 0x5）。");
+  console.log("如果下面收不到帧，改用 https://frameratetest.com/zh-cn/mouse-polling-rate-test/");
+}
 console.log(`测量 ${DURATION / 1000} 秒。开始后请在桌面上匀速画圈，保持移动。`);
 console.log("3…");
 setTimeout(() => {

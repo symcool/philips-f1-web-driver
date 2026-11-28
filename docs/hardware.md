@@ -97,22 +97,24 @@ dongle 设计的平台。具体后缀（FR8003A / FR8008A / FR8008G / GP / HP）
 
 ## 硬件天花板
 
-结论先说：这只鼠标**没有什么可以"解锁"的极客选项**。逐项证据：
+结论先说：官方界面藏了几项，配置页里确实有对应字节；但传感器与 USB 的物理上限改不了。
 
 | 项目 | 结论 | 依据 |
 | --- | --- | --- |
-| 回报率 | **锁 1000 Hz，无解** | USB 端点描述符 `07 05 81 03 40 00 01`：全速设备、64 字节包、`bInterval=1`（1 ms）；PAW3311 本身也是 1 kHz 传感器 |
-| 125 / 250 / 500 Hz | 驱动里有列表，设备不认 | `SupReportRate=false`；调 `Mouse_ChangeRepotRate` 只是重发 DPI 页，报文里没有任何速率字段 |
+| 回报率 | **上限 1000 Hz，有线降不下来** | USB 端点描述符 `07 05 81 03 40 00 01`：全速、64 字节、`bInterval=1`；配置页偏移 10 能写入并回读，但固件不按它抽帧 |
+| 125 / 250 / 500 Hz | 能存住，有线不生效 | 厂商插件 `YJXSDK_SetReportRate` + 偏移 10；实测写 125 后回读为 1，主机侧仍 ~1000 Hz。预计只作用于 2.4G 链路 |
 | 性能设定（IPS / G / 加速） | 传感器固定 | PAW3311 硬件规格，固件没有开放对应寄存器 |
-| 按键响应 / 去抖 | 没有 | 固件检索 `debounce` 零命中；官方驱动也没有这一项 |
-| 直线修正（Angle Snap） | 没有 | 固件检索 `angle` / `snap` 零命中；PAW3311 规格书未列 |
-| 波纹控制（Ripple Control） | 没有 | 固件检索 `ripple` / `smooth` / `jitter` 零命中 |
-| 电源管理 | 有策略，不可调 | 固件有 `SLEEP TIME` 定时器与电量 ADC，但 `SupLightSleepTimeSwitch` / `SupDeepSleepTimeSwitch` 均为 `false`，低电量阈值 `Min=Max=0` |
+| 按键去抖 | **可调 1–30 ms** | 配置页偏移 51；插件 `YJXSDK_SetKeyDebounceTime`。影响每次按下/松开的判定窗口，不是双击间隔 |
+| 直线修正（Angle Snap） | 有配置位，未验证效果 | 偏移 50 的 bit0；插件 `YJXSDK_SetAngleSnapping`。固件字符串检索零命中，可能被编译裁剪或传感器不支持 |
+| 波纹控制（Ripple Control） | 有配置位，未验证效果 | 偏移 50 的 bit4；插件 `YJXSDK_SetRippleControl` |
+| MotionSync | 有配置位，未验证效果 | 偏移 50 的 bit5；插件 `YJXSDK_SetMotionSync` |
+| 电源管理 | 深睡可调，浅睡固定 | 配置页偏移 52（分钟，`0xFF` 关闭）；固件有 `1.SLEEP TIME` / `2.SLEEP TIME` 两级计时，浅睡（晃动唤醒）由固件管理 |
 | 灯效 | 无 | `SupEffect=false`；固件里虽有 `user_data.rgb_led_mode`，该型号没有灯 |
 | 狙击键 | 固件里有，没开放 | 字符串 `ONE_KEY_SNIPE`、`L_KEY_MACRO`、`SWITCH PROFILE` 存在，按键功能菜单里没有 |
 | 板载配置 | 1 组 | `ProfileCount=1` |
 
-一句话：单模 1000 Hz、无灯、单板载配置的 PAW3311 方案。
+一句话：PAW3311 + FR800x 的单模方案，物理上限是 1000 Hz、无灯、单板载配置；软件层还藏着
+去抖、深睡和几个传感器开关。
 
 > 固件字符串检索是**强证据**，不是数学证明 —— 编译器会内联、会裁剪字符串，也可能有未走到的
 > 代码路径。要绝对确认只能拆机 + 读 Flash。

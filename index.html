@@ -204,6 +204,10 @@
   .row .txt b{display:block;font-size:13px;font-weight:550;margin-bottom:3px}
   .row .txt span{font-size:11.5px;color:var(--dim2);line-height:1.5}
   .row .ctl{margin-left:auto;flex:0 0 auto}
+  .sliderctl{width:236px;display:flex;align-items:center;gap:12px}
+  .sliderctl input[type=range]{margin:0;flex:1 1 auto}
+  .sliderctl .val{font-family:var(--mono);font-size:12px;color:var(--text);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+  .miniSelect{width:150px}
 
   .locknote{
     display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim2);
@@ -402,6 +406,10 @@
         </div>
 
         <div class="card card-pad">
+          <div class="card-head">
+            <h3>指针与按键</h3>
+            <button class="btn ghost" id="readCfg" style="margin-left:auto;padding:6px 12px;font-size:11.5px">从鼠标读取</button>
+          </div>
           <div class="row">
             <div class="txt">
               <b>静默高度 LOD</b>
@@ -417,7 +425,7 @@
           <div class="row">
             <div class="txt">
               <b>回报率</b>
-              <span>每秒向主机上报多少次。越低越省电，办公、网页、文档 125–250 Hz 足够；游戏再往上调。厂商界面未开放这一档，写入后建议实测确认。</span>
+              <span>每秒向主机上报多少次。越低越省电，办公 125–250 Hz 足够。有线模式实测仍是 ~1000 Hz：USB 全速端点固定 1 ms，固件不按这个字节降频；这一档预计只对 2.4G 链路生效，可用上方「从鼠标读取」确认值已写入。</span>
             </div>
             <div class="ctl">
               <div class="seg" id="rateSeg">
@@ -426,6 +434,34 @@
                 <button data-rate="2">500</button>
                 <button data-rate="3">1000</button>
               </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>按键去抖</b>
+              <span>每次按下/松开都要等这个窗口确认，防抖动误触。调小响应更快，调大更能压住老化微动的连击；10 ms 是出厂值。</span>
+            </div>
+            <div class="ctl sliderctl">
+              <input type="range" id="debRange" min="1" max="30" step="1" value="10" />
+              <span class="val" id="debVal">10 ms</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>深度休眠</b>
+              <span>静置多久后进入按键才能唤醒的深睡。浅睡（晃一下即醒）由固件自动管理，不在这里。单位分钟；255 表示不自动深睡。</span>
+            </div>
+            <div class="ctl">
+              <select id="sleepSel" class="miniSelect">
+                <option value="1">1 分钟</option>
+                <option value="2">2 分钟</option>
+                <option value="5">5 分钟</option>
+                <option value="10">10 分钟</option>
+                <option value="15">15 分钟</option>
+                <option value="30">30 分钟</option>
+                <option value="60">60 分钟</option>
+                <option value="255">不自动深睡</option>
+              </select>
             </div>
           </div>
           <div class="row">
@@ -451,7 +487,7 @@
           </div>
           <div class="hint" style="margin-top:14px">
             <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
-            <div>* 主控由固件内 <b>Freqchip</b> / <b>FR8000</b> / <b>Fr-BLE-1.0</b> 字符串确认到系列（富芮坤 FR800x），具体后缀（FR8008A / G / GP…）未拆机验证。回报率上限由 USB 端点间隔决定（1 ms），下限由配置块里的档位字节决定，可在上方切换。厂商界面把这一档隐藏了，属于本工具的实验性功能。</div>
+            <div>* 主控由固件内 <b>Freqchip</b> / <b>FR8000</b> / <b>Fr-BLE-1.0</b> 字符串确认到系列（富芮坤 FR800x），具体后缀（FR8008A / G / GP…）未拆机验证。回报率上限由 USB 端点间隔决定（1 ms）。配置块里的档位字节确实能写入并回读，但有线模式下固件仍按 1 ms 上报；是否只在 2.4G 生效仍需接收器实测。</div>
           </div>
         </div>
       </section>
@@ -485,13 +521,14 @@
           <textarea id="hexBox" spellcheck="false"></textarea>
           <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap">
             <button class="btn" id="loadDpi">载入 DPI 报文</button>
+            <button class="btn" id="loadRead">载入读取报文</button>
             <button class="btn" id="loadBtn">载入按键报文</button>
             <button class="btn primary" id="sendRaw">发送</button>
           </div>
         </div>
 
         <div class="card card-pad">
-          <div class="card-head"><h3>设备应答</h3><span>0xAA = ACK</span></div>
+          <div class="card-head"><h3>设备应答</h3><span>0xAA = ACK / 读回</span></div>
           <div class="log" id="ackLog"><div><span class="t">--:--:--</span><span>等待写入…</span></div></div>
         </div>
 
@@ -522,7 +559,9 @@
         <div class="card card-pad" style="margin-top:14px">
           <div class="card-head"><h3>已知限制</h3></div>
           <div class="kv">
-            <dt>读回设备状态</dt><dd>固件未开放查询命令，本地保存上次写入值</dd>
+            <dt>读回设备状态</dt><dd>支持：<b style="font-family:var(--mono);font-weight:500">55 0E A5 0B</b> 读页，连接后自动同步一次</dd>
+            <dt>回报率</dt><dd>可写入、可回读；有线模式固件仍按 1 ms 上报，预计只影响 2.4G</dd>
+            <dt>深睡 / 浅睡</dt><dd>深睡可调；浅睡（晃动唤醒）由固件管理，不可调</dd>
             <dt>RGB 灯效</dt><dd>该型号无灯效控制（驱动内 SupEffect=false）</dd>
             <dt>宏 / 配置档</dt><dd>宏走独立存储区，尚未逆向；板载只有 1 组配置</dd>
             <dt>浏览器</dt><dd>Chrome / Edge 89+，需 HTTPS 或 localhost</dd>
@@ -557,7 +596,7 @@
         </div>
       </section>
 
-      <div class="sig">纯前端 WebHID · 无安装包 · 无后台进程 · 配置仅存本地 · v1.0.0</div>
+      <div class="sig">纯前端 WebHID · 无安装包 · 无后台进程 · 配置仅存本地 · v1.1.0</div>
     </main>
   </div>
 
@@ -645,6 +684,8 @@
     active: 3,      // 当前档位，0 基
     lod: 1,
     rate: 3,        // 回报率档位 0=125 / 1=250 / 2=500 / 3=1000，写入时 +1
+    debounce: 10,   // 按键去抖 1–30 ms（配置页偏移 51）
+    sleep: 255,     // 深度休眠分钟数（配置页偏移 52），255 = 不自动深睡
     // 索引 0 保留，1..8 对应 8 个按键位
     slots: [null, "left", "right", "middle", "back", "forward", "dpiCycle", "scrollUp", "scrollDown"],
   };
@@ -669,6 +710,9 @@
   let device = null;
   let pendingAck = null;
   let ackTimer = null;
+  let pendingRead = null;
+  let readTimer = null;
+  let lastCfgRaw = null;
   let dpiTimer = null;
   let btnTimer = null;
 
@@ -689,6 +733,8 @@
         active: Math.min(levels - 1, Math.max(0, Number(s.active) || 0)),
         lod: s.lod === 2 ? 2 : 1,
         rate: Number.isInteger(s.rate) && s.rate >= 0 && s.rate <= 3 ? s.rate : 3,
+        debounce: Math.min(30, Math.max(1, Number(s.debounce) || 10)),
+        sleep: Number.isInteger(s.sleep) && s.sleep >= 1 && s.sleep <= 255 ? s.sleep : 255,
         slots: Array.isArray(s.slots) && s.slots.length === 9 ? s.slots : DEFAULT_STATE.slots.slice(),
       };
     } catch {
@@ -719,7 +765,10 @@
       p[14 + i * 2] = (v >> 8) & 0xff;
     }
     p[49] = s.lod;
-    p[50] = 0x01; p[51] = 0x0a; p[52] = 0xff; p[53] = 0xff;
+    p[50] = 0x01;                                   // bit0 直线修正 / bit4 波纹 / bit5 MotionSync
+    p[51] = Math.min(30, Math.max(1, Number(s.debounce) || 10));  // 按键去抖 ms
+    p[52] = (Number.isInteger(s.sleep) ? s.sleep : 255) & 0xff;   // 深度休眠分钟数，255 = 不自动
+    p[53] = 0xff;                                   // HighSpeed 标志，保持出厂值
     return p;
   }
 
@@ -822,10 +871,20 @@
     setSync("idle", "已连接");
     renderDiagnostics();
     toast("已连接 · " + kind);
+
+    // 连上后读一次设备真值，避免页面显示的是上次缓存
+    setTimeout(async () => {
+      if (device !== dev) return;
+      const d = await readConfig();
+      if (d && device === dev) applyDeviceConfig(d);
+    }, 450);
   }
 
   function unbind(msg) {
     device = null;
+    pendingRead = null;
+    lastCfgRaw = null;
+    clearTimeout(readTimer);
     $("#chipText").textContent = "未连接设备";
     $("#barText").textContent = "未连接";
     $("#chipDot").classList.remove("on");
@@ -838,14 +897,20 @@
 
   function onInputReport(e) {
     const d = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
-    if (d[0] === 0xaa) {
-      logAck(d);
-      if (pendingAck) {
-        const resolve = pendingAck;
-        pendingAck = null;
-        clearTimeout(ackTimer);
-        resolve({ ok: true, data: d });
-      }
+    if (d[0] !== 0xaa) return;
+    logAck(d);
+    if (pendingRead && d[1] === 0x0e) {
+      const resolve = pendingRead;
+      pendingRead = null;
+      clearTimeout(readTimer);
+      resolve(d);
+      return;
+    }
+    if (pendingAck) {
+      const resolve = pendingAck;
+      pendingAck = null;
+      clearTimeout(ackTimer);
+      resolve({ ok: true, data: d });
     }
   }
 
@@ -857,6 +922,46 @@
         if (pendingAck) { pendingAck = null; resolve({ ok: false }); }
       }, ms);
     });
+  }
+
+  // 读配置页：55 0E A5 0B 2E 01 01（地址 0x0BA5，写页是 0x0AAE）
+  // 设备回一帧 0xAA 0E …，数据从第 8 字节起，布局与写页一致。
+  function readConfig(ms = 900) {
+    if (!device || !device.opened) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      pendingRead = resolve;
+      clearTimeout(readTimer);
+      readTimer = setTimeout(() => {
+        if (pendingRead) { pendingRead = null; resolve(null); }
+      }, ms);
+      const p = new Uint8Array(64);
+      p.set([0x55, 0x0e, 0xa5, 0x0b, 0x2e, 0x01, 0x01], 0);
+      device.sendReport(0, p).catch(() => {
+        if (pendingRead) { pendingRead = null; clearTimeout(readTimer); resolve(null); }
+      });
+    });
+  }
+
+  function applyDeviceConfig(d) {
+    lastCfgRaw = d.slice();
+    const levels = Math.min(5, Math.max(1, (d[11] || 6) - 1));
+    const active = Math.min(levels - 1, Math.max(0, (d[12] || 1) - 1));
+    const dpi = [];
+    for (let i = 0; i < 6; i++) {
+      const v = d[13 + i * 2] | (d[14 + i * 2] << 8);
+      dpi.push(v >= 50 && v <= 12000 ? clampDpi(v) : state.dpi[i]);
+    }
+    state = Object.assign({}, state, {
+      dpi,
+      levels,
+      active,
+      lod: d[49] === 2 ? 2 : 1,
+      rate: Math.min(3, Math.max(0, (d[10] || 1) - 1)),
+      debounce: Math.min(30, Math.max(1, d[51] || 10)),
+      sleep: d[52] || 255,
+    });
+    saveState();
+    renderAll();
   }
 
   async function send(packet, label) {
@@ -918,6 +1023,12 @@
     saveState();
     clearTimeout(dpiTimer);
     dpiTimer = setTimeout(() => send(dpiPacket(state), "LOD"), 160);
+  }
+
+  function scheduleConfig() {
+    saveState();
+    clearTimeout(dpiTimer);
+    dpiTimer = setTimeout(() => send(dpiPacket(state), "性能配置"), 160);
   }
 
   /* ---------------- render ---------------- */
@@ -1020,6 +1131,23 @@
     });
   }
 
+  function renderDebounce() {
+    $("#debRange").value = String(state.debounce);
+    $("#debVal").textContent = `${state.debounce} ms`;
+  }
+
+  function renderSleep() {
+    const sel = $("#sleepSel");
+    const v = String(state.sleep);
+    if (!Array.from(sel.options).some((o) => o.value === v)) {
+      const o = document.createElement("option");
+      o.value = v;
+      o.textContent = `${state.sleep} 分钟`;
+      sel.appendChild(o);
+    }
+    sel.value = v;
+  }
+
   function renderButtons() {
     const wrap = $("#btnList");
     wrap.innerHTML = "";
@@ -1070,6 +1198,7 @@
       <dt>顶层集合</dt><dd>${device.collections.length} 个</dd>
       <dt>厂商集合</dt><dd>${col ? `usagePage 0x${col.usagePage.toString(16)} · usage 0x${(col.usage || 0).toString(16)}` : "未找到 0xFF01"}</dd>
       <dt>输出报告</dt><dd>reportId ${rep.reportId ?? "—"} · ${rep.items ? rep.items.length + " 字段" : "—"}</dd>
+      <dt>配置回读</dt><dd>${lastCfgRaw ? `rate ${lastCfgRaw[10]} · deb ${lastCfgRaw[51]} ms · sleep ${lastCfgRaw[52]}` : "未读取"}</dd>
     `;
   }
 
@@ -1084,7 +1213,8 @@
     if (log.dataset.blank !== "0") { log.innerHTML = ""; log.dataset.blank = "0"; }
     const row = document.createElement("div");
     const t = new Date().toLocaleTimeString("zh-CN", { hour12: false });
-    row.innerHTML = `<span class="t">${t}</span><span class="ok">ACK</span><span class="hx">${toHex(d)}</span>`;
+    const tag = d[1] === 0x0e ? "READ" : "ACK";
+    row.innerHTML = `<span class="t">${t}</span><span class="ok">${tag}</span><span class="hx">${toHex(d)}</span>`;
     log.prepend(row);
     while (log.children.length > 24) log.lastChild.remove();
   }
@@ -1136,9 +1266,36 @@
     });
   });
 
+  $("#debRange").addEventListener("input", (e) => {
+    state.debounce = Math.min(30, Math.max(1, Number(e.target.value) || 10));
+    $("#debVal").textContent = `${state.debounce} ms`;
+    scheduleConfig();
+  });
+
+  $("#sleepSel").addEventListener("change", (e) => {
+    state.sleep = Number(e.target.value) || 255;
+    scheduleConfig();
+  });
+
+  $("#readCfg").addEventListener("click", async () => {
+    if (!device) { toast("请先连接鼠标"); return; }
+    setSync("busy", "读取中");
+    const d = await readConfig();
+    if (!d) { setSync("bad", "读取超时"); toast("没有收到配置应答"); return; }
+    applyDeviceConfig(d);
+    setSync("ok", "已读取");
+    toast("已从鼠标读回当前配置");
+  });
+
   $("#loadDpi").addEventListener("click", () => {
     $("#hexBox").value = toHex(dpiPacket(state));
     $("#pktKind").textContent = "DPI 配置页";
+  });
+  $("#loadRead").addEventListener("click", () => {
+    const p = new Uint8Array(64);
+    p.set([0x55, 0x0e, 0xa5, 0x0b, 0x2e, 0x01, 0x01], 0);
+    $("#hexBox").value = toHex(p);
+    $("#pktKind").textContent = "配置读取页（0x0E）";
   });
   $("#loadBtn").addEventListener("click", () => {
     $("#hexBox").value = toHex(buttonPacket(state));
@@ -1173,6 +1330,8 @@
         active: Math.min(levels - 1, Math.max(0, Number(s.active) || 0)),
         lod: s.lod === 2 ? 2 : 1,
         rate: Number.isInteger(s.rate) && s.rate >= 0 && s.rate <= 3 ? s.rate : 3,
+        debounce: Math.min(30, Math.max(1, Number(s.debounce) || 10)),
+        sleep: Number.isInteger(s.sleep) && s.sleep >= 1 && s.sleep <= 255 ? s.sleep : 255,
         slots: Array.isArray(s.slots) && s.slots.length === 9 ? s.slots : DEFAULT_STATE.slots.slice(),
       };
       saveState();
@@ -1202,6 +1361,8 @@
     renderLevels();
     renderLod();
     renderRate();
+    renderDebounce();
+    renderSleep();
     renderButtons();
     renderDiagnostics();
     $("#hexBox").value = toHex(dpiPacket(state));

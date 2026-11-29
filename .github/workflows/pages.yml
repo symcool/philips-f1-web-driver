@@ -19,9 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The driver is one self-contained file; publish only that.
       - name: Stage site
@@ -29,9 +29,26 @@ jobs:
           mkdir -p _site
           cp index.html _site/
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      # deploy-pages sometimes cannot see the artifact it just uploaded
+      # (actions/deploy-pages#451). One retry after a pause clears it.
+      - name: Pause before retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      - name: Fail if both attempts failed
+        if: steps.deployment.outcome == 'failure' && steps.retry.outcome != 'success'
+        run: exit 1

@@ -36,7 +36,7 @@
 | 方式 | 做法 |
 | --- | --- |
 | **在线版** | 打开 `https://plumwolf.github.io/philips-f1-web-driver/`，零文件 |
-| **便携包** | 下载 Releases 的 `PhilipsF1-WebDriver-*.zip`，解压，双击 `start.bat`（macOS 双击 `start.command`，Linux 跑 `./start.sh`） |
+| **便携包** | 下载 [Releases](https://github.com/PlumWolf/philips-f1-web-driver/releases/latest) 里的 `PhilipsF1-WebDriver-*.zip`，解压，双击 `start.bat`（macOS 双击 `start.command`，Linux 跑 `./start.sh`） |
 | **源码** | `git clone https://github.com/PlumWolf/philips-f1-web-driver.git && npm start`（零依赖） |
 
 连上鼠标：右上角 **连接鼠标** → 弹窗里选带 `SPK9418` 或 `USB Receiver` 的那一项 → 改设置，松手即写入。

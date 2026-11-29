@@ -1,4 +1,4 @@
-# Evnia Web Driver - dependency-free local server for Windows (PowerShell 5.1+).
+# Philips F1 Web Driver - dependency-free local server for Windows (PowerShell 5.1+).
 # Serves the project folder on http://127.0.0.1:8765 and opens Chrome/Edge in
 # app mode so the driver looks like a native window. No Node, no Python, no admin.
 #
@@ -105,7 +105,7 @@ if (-not $listener) {
 $url = "http://127.0.0.1:$port/"
 
 Write-Host ''
-Write-Host '  Evnia Web Driver  .  SPK9418' -ForegroundColor Green
+Write-Host '  Philips F1 Web Driver  .  SPK9418' -ForegroundColor Green
 Write-Host "  $url"
 Write-Host '  Keep this window open. Press Ctrl+C to stop.'
 Write-Host ''

@@ -1,5 +1,5 @@
 {
-  "name": "evnia-web-driver",
+  "name": "philips-f1-web-driver",
   "version": "1.2.0",
   "private": true,
   "description": "A single-file WebHID driver for the Philips Evnia SPK9418 gaming mouse",

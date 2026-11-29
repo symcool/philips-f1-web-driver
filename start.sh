@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Evnia Web Driver - macOS / Linux launcher.
+# Philips F1 Web Driver - macOS / Linux launcher.
 # Prefers Node.js, falls back to Python 3's built-in http.server.
 set -e
 cd "$(dirname "$0")"
@@ -20,7 +20,7 @@ if command -v python3 >/dev/null 2>&1; then
     fi
   ) &
   echo ""
-  echo "  Evnia Web Driver  .  SPK9418"
+  echo "  Philips F1 Web Driver  .  SPK9418"
   echo "  http://127.0.0.1:$PORT/"
   echo "  Ctrl+C to stop."
   echo ""

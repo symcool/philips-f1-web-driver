@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Evnia Web Driver - zero-dependency static server.
+ * Philips F1 Web Driver - zero-dependency static server.
  *
  *   node serve.js              -> http://127.0.0.1:8765
  *   node serve.js 9000         -> pick another port
@@ -133,7 +133,7 @@ function listen(port, triesLeft) {
     server.removeListener("error", onError);
     const url = "http://" + HOST + ":" + port + "/";
     console.log("");
-    console.log("  Evnia Web Driver  ·  SPK9418");
+    console.log("  Philips F1 Web Driver  ·  SPK9418");
     console.log("  " + url);
     console.log("  Ctrl+C to stop.");
     console.log("");

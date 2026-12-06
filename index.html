@@ -640,6 +640,7 @@
             <dt>电量</dt><dd>2.4G 连接时显示在右上角，插线充电会标出闪电</dd>
             <dt>回报率</dt><dd>2.4G 下可选 125–1000 Hz；有线固定 1 ms</dd>
             <dt>休眠</dt><dd>休眠延时在性能页可调，移动即可唤醒</dd>
+            <dt>蓝牙</dt><dd>蓝牙通道不暴露配置接口，浏览器枚举不到 —— 改配置请插线或用 2.4G 接收器</dd>
             <dt>RGB 灯效</dt><dd>该型号无灯效控制（驱动内 SupEffect=false）</dd>
             <dt>宏 / 配置档</dt><dd>宏走独立存储区，尚未逆向；板载只有 1 组配置</dd>
             <dt>浏览器</dt><dd>Chrome / Edge 89+，需 HTTPS 或 localhost</dd>
@@ -946,7 +947,10 @@
       toast("设备选择被取消");
       return;
     }
-    if (!devs || !devs.length) { toast("没有选择设备"); return; }
+    if (!devs || !devs.length) {
+      toast("没有选择设备 · 蓝牙模式不会出现在列表里，请插线或用 2.4G 接收器");
+      return;
+    }
 
     const target = await pickAndOpen(devs);
     if (!target) { toast("打开设备失败"); return; }

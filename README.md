@@ -2,7 +2,7 @@
 
 # 飞利浦 F1 网页驱动
 
-**Philips F1（Evnia SPK9418）· 一个 95 KB 的 HTML，替掉 144 MB 的官方套件**
+**Philips F1（Evnia SPK9418）· 一个 94 KB 的 HTML，替掉 144 MB 的官方套件**
 
 [![License](https://img.shields.io/badge/license-MIT-5d8c00)](LICENSE)
 [![Chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge-89%2B-1a73e8)](https://caniuse.com/webhid)
@@ -40,15 +40,15 @@
 | 方式 | 做法 |
 | --- | --- |
 | **在线版** | 打开 `https://plumwolf.github.io/philips-f1-web-driver/`，零文件 |
-| **便携包** | 下载 [Releases](https://github.com/PlumWolf/philips-f1-web-driver/releases/latest) 里的 `PhilipsF1-WebDriver-*.zip`，解压，双击 `start.bat`（macOS 双击 `start.command`，Linux 跑 `./start.sh`） |
-| **源码** | `git clone https://github.com/PlumWolf/philips-f1-web-driver.git && npm start`（零依赖） |
+| **离线版** | 下载 [Releases](https://github.com/PlumWolf/philips-f1-web-driver/releases/latest) 里的 `PhilipsF1-WebDriver-*.zip`，解压得到 `index.html`，双击用 Chrome / Edge 打开 |
+| **源码** | `git clone https://github.com/PlumWolf/philips-f1-web-driver.git && npm start`（零依赖，可选本地服务） |
 
 打开页面，在连接页点 **连接鼠标** → 弹窗里选带 `SPK9418` 或 `USB Receiver` 的那一项 → 改设置，松手即写入。
-需要 **Chrome / Edge 89+ 桌面版**，第一次会弹设备授权，之后记住。
+需要 **Chrome / Edge 89+ 桌面版**，第一次会弹设备授权。
 
-便携包不需要装 Node、Python 或运行库：有 Node 就用 Node，没有就用系统自带的 PowerShell 起服务；
-端口默认 `8765`，被占用会自动往后找。启动器只做一件事——起一个只监听 `127.0.0.1` 的静态服务器再打开浏览器，
-因为 WebHID 要求安全上下文，`file://` 下可能拿不到授权。
+离线版只有一个 `index.html`，不依赖 Node、Python 或服务器，双击就能用。
+如果遇到每次打开都要重新选设备、无法自动连接，可在项目目录跑 `npm start`（或 `node serve.js`）改用 `http://127.0.0.1:8765` 打开：
+浏览器会按来源记住授权，下次自动进入主界面。`file://` 下的 localStorage 按文件路径隔离，移动或改名后页面里的预设和副本会看不到（鼠标里的配置不受影响）。
 
 ## 界面
 
@@ -58,7 +58,7 @@
 | **性能** | LOD 1/2 mm；按键去抖 1–30 ms；自动休眠 1–60 分钟或关闭；回报率 125–1000 Hz；实验性传感器开关（直线修正 / 波纹控制 / MotionSync） |
 | **按键** | 6 个键位重映射：鼠标键 / 键盘键约 100 个 / 常用组合键与自定义组合键 / 多媒体键 / DPI 加减 |
 | **灵敏度** | 5 档 DPI（50–12000，步进 50），点数字精确输入或拖滑条 |
-| **说明** | 已知限制、配置导入导出（含预设）、恢复默认 |
+| **说明** | 已知限制、更新日志、配置导入导出（含预设）、恢复出厂设置 |
 
 连接后主内容区顶部是设备状态条（连接方式 + 大号电量 + 同步状态），右上角是主题切换与断开连接。
 首次打开先看到连接页，带驱动版本和折叠更新日志；授权过的设备下次会自动连接并直接进入主界面。
@@ -77,7 +77,7 @@
   但微动老化或状况不佳时，过小的窗口会把触点抖动当成两次点击（双击），**遇到就往上调 2–4 ms**。
 - **回报率只在 2.4G 下生效**（125 / 250 / 500 / 1000 Hz）。有线模式由 USB 全速端点固定 1 ms，改这个字节无效。
 - **休眠是「移动即醒」**，可选 1–60 分钟，关闭写 `0xFF`；唤醒比常见方案多一点迟滞。
-- **电量来自 2.4G 链路**，有线时该值可能无效（`0xFF`），页面会隐藏胶囊。
+- **电量来自 2.4G 链路**，有线时该值可能无效（`0xFF`），状态条会显示 `--%`。
 - **蓝牙模式不能在这个页面里配置**。WebHID 只枚举 USB 和 2.4G 接收器，蓝牙（BLE HID）通道既不进列表、
   也不转发厂商配置接口。要改设置就插线或插接收器，详见 FAQ。
 - **直线修正 / 波纹 / MotionSync 是实验性功能**（配置页偏移 50 的功能位）。V214 实测三位都能写入并原样读回；
@@ -118,12 +118,13 @@
 **改了没反应？** 看底部状态栏有没有「已写入」；有写入但行为没变，点「从鼠标读取」核对设备里的值，
 再确认不是官方驱动随后覆盖了一遍。
 
-**换台电脑设置就没了？** 配置存在本机浏览器里，不跟着鼠标走。用「导出 JSON」带走，在新机器导入。
+**换台电脑设置就没了？** 配置写在鼠标板载，换电脑仍在；自定义预设和页面副本存在浏览器里，用「导出 JSON」带走，在新机器导入。
 
 **会不会把鼠标刷坏？** 写的都是厂商配置页里的参数，不碰固件区和 OTA。但这是第三方工具，风险自担——
 至少先确认型号和 PID 对得上。
 
-**双击 `start.bat` 被 SmartScreen 拦？** 右键 zip → 属性 → 勾选**解除锁定**，再解压。
+**双击 `index.html` 每次都要重新选设备？** Chromium 对 `file://` 的设备授权保留不如 localhost 稳定。
+在项目目录跑 `npm start`（或 `node serve.js`），改用 `http://127.0.0.1:8765` 打开，授权会被记住，下次自动连接。
 
 ## 文档
 
@@ -147,9 +148,8 @@ node bridge/apply.js evnia.json   # 写页面导出的配置；--default 恢复�
 <summary>目录结构与发布到 GitHub Pages</summary>
 
 ```
-index.html                 驱动本体（单文件，零外部依赖）
-serve.js                   零依赖 Node 静态服务器（npm start）
-start.bat / start.sh / start.command / tools/serve.ps1   一键启动
+index.html                 驱动本体（单文件，零外部依赖，离线版就是它）
+serve.js                   可选：零依赖 Node 本地服务器（npm start），让浏览器记住授权
 bridge/apply.js            不经浏览器直接写配置（需 node-hid）
 bridge/measure.js          实测回报率，只读
 docs/                      协议、硬件、逆向过程
@@ -157,6 +157,7 @@ docs/                      协议、硬件、逆向过程
 
 推送到 GitHub 后，**Settings → Pages → Source 选 `GitHub Actions`**，之后的 push 会自动发布到
 `https://plumwolf.github.io/philips-f1-web-driver/`。私有仓库的 Pages 需要 GitHub Pro。
+Releases 里的离线包只包含一个 `index.html`。
 
 </details>
 

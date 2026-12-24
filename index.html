@@ -892,17 +892,17 @@
             <dt>传感器功能</dt><dd>实验性：实际手感以使用为准</dd>
             <dt>灯效 / 宏</dt><dd>无灯效；宏尚未接入</dd>
             <dt>配置档</dt><dd>板载 1 组；多套请用「预设」页</dd>
-            <dt>浏览器</dt><dd>Chrome / Edge 89+，HTTPS 或 localhost</dd>
+            <dt>浏览器</dt><dd>Chrome / Edge 89+ 桌面版</dd>
           </div>
         </div>
 
         <div class="card card-pad">
           <div class="card-head"><h3>在别的电脑上用</h3></div>
           <div class="kv">
-            <dt>在线版</dt><dd>发布到 GitHub Pages 等 HTTPS 静态托管</dd>
-            <dt>便携包</dt><dd>解压后双击 start.bat</dd>
-            <dt>手动</dt><dd>node serve.js 或 python -m http.server 8765</dd>
-            <dt>为什么</dt><dd>WebHID 需要 HTTPS 或 localhost</dd>
+            <dt>在线版</dt><dd>打开 GitHub Pages 链接即用</dd>
+            <dt>离线版</dt><dd>单个 index.html，双击用 Chrome / Edge 打开</dd>
+            <dt>本地服务</dt><dd>可选：node serve.js 或 python -m http.server 8765</dd>
+            <dt>授权</dt><dd>若每次都要重新选设备，用本地服务打开可记住授权</dd>
           </div>
         </div>
 
@@ -965,7 +965,7 @@
       "新功能：按键组合键（复制、粘贴、撤销等）与自定义组合键",
       "新功能：预设页，内置游戏 / 办公预设，可保存自定义配置并一键切换",
       "新功能：连接页、更新日志与一键恢复出厂设置",
-      "体验：主题默认跟随系统，设备状态与电量移到页面顶部，新增界面动画；其余文案与细节优化一并调整",
+      "体验：主题默认跟随系统，设备状态与电量移到页面顶部，新增界面动画；离线版简化为单个 HTML；其余文案与细节优化一并调整",
     ] },
     { v: "1.2.0", date: "2026-11-29", items: [
       "新功能：日间 / 夜间主题、电量显示",

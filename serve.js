@@ -6,11 +6,10 @@
  *   node serve.js 9000         -> pick another port
  *   node serve.js --no-open    -> do not launch a browser
  *
- * Why a server at all: WebHID requires a secure context. http://127.0.0.1 and
- * http://localhost are treated as secure by Chromium, but file:// is not, so
- * opening index.html directly may hide navigator.hid or refuse to persist the
- * device permission between sessions.
- */
+ * Why a server at all: Chromium exposes WebHID on file:// too, but device
+ * permissions are tied to an origin and may not be remembered across file://
+ * sessions. Serving over http://127.0.0.1 keeps the grant, so the page can
+ * auto-connect next time. The single index.html works fine without this. */
 "use strict";
 
 const http = require("http");

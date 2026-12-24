@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="飞利浦 F1（Evnia SPK9418）的网页驱动：用浏览器 WebHID 直接改 DPI、回报率与按键映射，查看电量，无需安装官方套件。" />
+<meta name="description" content="飞利浦 F1（Evnia SPK9418）的网页驱动：用浏览器 WebHID 直接改 DPI、回报率、传感器开关、组合键按键映射与配置预设，查看电量，无需安装官方套件。" />
 <meta name="theme-color" content="#0a0b0d" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230a0b0d'/%3E%3Cpath d='M12 5.6c-3 0-5 2.2-5 5.2v3.6c0 3 2 5.2 5 5.2s5-2.2 5-5.2v-3.6c0-3-2-5.2-5-5.2Z' fill='none' stroke='%23c9f65c' stroke-width='1.3'/%3E%3Cpath d='M12 5.9v5.2' stroke='%23c9f65c' stroke-width='1.3'/%3E%3C/svg%3E" />
 <title>飞利浦 F1 网页驱动 · Evnia SPK9418</title>
@@ -120,11 +120,14 @@
   /* ---------- header ---------- */
   header{
     position:sticky;top:0;z-index:20;
-    display:flex;align-items:center;gap:14px;
-    padding:16px 28px;
     background:var(--header-bg);
     backdrop-filter:blur(14px) saturate(140%);
     border-bottom:1px solid var(--line-soft);
+  }
+  .header-inner{
+    max-width:1180px;width:100%;margin:0 auto;
+    display:flex;align-items:center;gap:14px;
+    padding:16px 28px;
   }
   .brand{display:flex;align-items:center;gap:11px;min-width:0}
   .brand .mark{
@@ -138,40 +141,31 @@
   .brand h1 small{display:block;font-size:9.5px;letter-spacing:.22em;color:var(--dim2);font-weight:500;margin-top:3px}
 
   .hgroup{margin-left:auto;display:flex;align-items:center;gap:14px;min-width:0}
-  .device-chip{
-    display:flex;align-items:center;gap:9px;
-    padding:7px 13px;border-radius:999px;
-    background:var(--card);border:1px solid var(--line);
-    font-size:12px;color:var(--dim);white-space:nowrap;
-  }
-  .device-chip b{color:var(--text);font-weight:550;letter-spacing:.02em}
   .dot{width:6px;height:6px;border-radius:50%;background:var(--dim2);flex:0 0 auto;transition:.25s}
   .dot.on{background:var(--accent);box-shadow:0 0 0 3px var(--dot-glow)}
 
-  /* battery */
-  .batt{
-    display:none;align-items:center;gap:8px;flex:0 0 auto;
-    padding:7px 12px;border-radius:999px;cursor:pointer;
-    background:var(--card);border:1px solid var(--line);
-    font-family:var(--mono);font-size:11.5px;color:var(--text);
-    transition:.18s;
+  /* battery (device strip) */
+  .batt-big{
+    display:flex;align-items:center;gap:10px;flex:0 0 auto;cursor:pointer;
+    padding:6px 12px;border-radius:12px;border:1px solid transparent;transition:.18s;
   }
-  .batt.show{display:flex}
-  .batt:hover{background:var(--card-hi);border-color:var(--line)}
-  .batt-shell{
-    position:relative;display:block;width:23px;height:12px;padding:1.5px;
-    border:1.4px solid var(--dim);border-radius:3px;
+  .batt-big:hover{background:var(--card-hi);border-color:var(--line)}
+  .batt-big:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
+  .batt-big .batt-shell{
+    position:relative;display:block;width:38px;height:19px;padding:2px;flex:0 0 auto;
+    border:1.6px solid var(--dim);border-radius:4px;
   }
-  .batt-shell::after{
-    content:"";position:absolute;right:-3.5px;top:3px;width:2px;height:4px;
-    border-radius:0 1px 1px 0;background:var(--dim);
+  .batt-big .batt-shell::after{
+    content:"";position:absolute;right:-5px;top:5px;width:3px;height:7px;
+    border-radius:0 1.5px 1.5px 0;background:var(--dim);
   }
-  .batt-fill{display:block;height:100%;width:0;border-radius:1px;background:var(--accent);transition:width .35s,background .2s}
-  .batt.low .batt-fill{background:var(--warn)}
-  .batt.crit .batt-fill{background:var(--danger)}
-  .batt .pct{font-variant-numeric:tabular-nums;letter-spacing:.02em}
-  .batt .bolt{width:9px;height:9px;fill:var(--accent);display:none;flex:0 0 auto}
-  .batt.charging .bolt{display:block}
+  .batt-big .batt-fill{display:block;height:100%;width:0;border-radius:1.5px;background:var(--accent);transition:width .35s,background .2s}
+  .batt-big.low .batt-fill{background:var(--warn)}
+  .batt-big.crit .batt-fill{background:var(--danger)}
+  .batt-big .pct{font-family:var(--mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1}
+  .batt-big .batt-state{font-size:11px;color:var(--dim2);line-height:1.2;white-space:nowrap}
+  .batt-big .bolt{width:12px;height:12px;fill:var(--accent);display:none;flex:0 0 auto}
+  .batt-big.charging .bolt{display:block}
 
   .icon-btn{
     width:34px;height:34px;flex:0 0 auto;border-radius:10px;
@@ -181,8 +175,9 @@
   }
   .icon-btn:hover{background:var(--card-hi);color:var(--text)}
   .icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
-  html[data-theme="light"] .i-sun{display:none}
-  html[data-theme="dark"] .i-moon{display:none}
+  html[data-theme-mode="auto"] .i-sun, html[data-theme-mode="auto"] .i-moon{display:none}
+  html[data-theme-mode="light"] .i-auto, html[data-theme-mode="light"] .i-moon{display:none}
+  html[data-theme-mode="dark"] .i-auto, html[data-theme-mode="dark"] .i-sun{display:none}
 
   .btn{
     border:1px solid var(--line);background:var(--card);color:var(--text);
@@ -345,11 +340,13 @@
   /* ---------- statusbar ---------- */
   .statusbar{
     position:fixed;left:0;right:0;bottom:0;z-index:15;
-    display:flex;align-items:center;gap:18px;
-    padding:9px 28px;
     background:var(--bar-bg);backdrop-filter:blur(14px);
     border-top:1px solid var(--line-soft);
     font-size:11.5px;color:var(--dim2);
+  }
+  .status-inner{
+    max-width:1180px;width:100%;margin:0 auto;
+    display:flex;align-items:center;gap:18px;padding:9px 28px;
   }
   .statusbar .seg-dot{display:flex;align-items:center;gap:8px;color:var(--dim)}
   .statusbar .right{margin-left:auto;display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:11px}
@@ -388,25 +385,132 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* ---------- landing ---------- */
+  .main-view{display:none;flex:1;min-height:100%;flex-direction:column}
+  .app[data-view="app"] .main-view{display:flex}
+  .app[data-view="app"] .landing{display:none}
+  .landing{flex:1;display:flex;flex-direction:column;max-width:1180px;width:100%;margin:0 auto;padding:20px 28px 24px}
+  .landing-top{display:flex;align-items:center;gap:14px}
+  .landing-top .icon-btn{margin-left:auto}
+  .landing-main{flex:1;display:flex;align-items:center;justify-content:center;padding:22px 0 42px}
+  .landing-card{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 34px 24px;box-shadow:var(--inset)}
+  .landing-kicker{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.18em;color:var(--accent)}
+  .landing-card h2{font-size:30px;line-height:1.2;letter-spacing:-.02em;font-weight:650;margin:12px 0 10px}
+  .landing-lead{font-size:13px;line-height:1.8;color:var(--dim)}
+  .landing-connect{width:100%;margin-top:24px;padding:13px 20px;font-size:14px;border-radius:12px}
+  .landing-hint{margin-top:10px;font-size:11.5px;line-height:1.6;color:var(--dim2);text-align:center}
+  .landing-hint.bad{color:var(--danger)}
+  .landing-meta{display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-top:22px;padding-top:15px;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--dim2)}
+  .landing-meta b{color:var(--text);font-family:var(--mono);font-weight:500}
+  details.changelog{margin-top:14px;border:1px solid var(--line-soft);border-radius:12px;background:var(--tile);overflow:hidden}
+  details.changelog summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);font-weight:550;user-select:none}
+  details.changelog summary::-webkit-details-marker{display:none}
+  details.changelog summary:hover{color:var(--text)}
+  details.changelog summary svg{margin-left:auto;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;transition:transform .18s}
+  details.changelog[open] summary svg{transform:rotate(180deg)}
+  .changelog-body{padding:2px 14px 12px;border-top:1px solid var(--line-soft);max-height:280px;overflow:auto}
+  .cl-item{padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:12px;line-height:1.65;color:var(--dim)}
+  .cl-item:last-child{border-bottom:0}
+  .cl-item h4{display:flex;align-items:baseline;gap:8px;font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
+  .cl-item h4 span{font-family:var(--mono);font-size:10.5px;font-weight:400;color:var(--dim2)}
+  .cl-item ul{padding-left:17px}
+  .cl-item li{margin:2px 0}
+  .landing-foot{padding-top:16px;text-align:center;font-size:10.5px;letter-spacing:.06em;color:var(--dim2)}
+
+  /* ---------- device strip ---------- */
+  .device-strip{
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    padding:12px 16px;margin-bottom:18px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--inset);
+  }
+  .ds-dev{display:flex;align-items:center;gap:10px;min-width:0}
+  .ds-dev b{display:block;font-size:13px;font-weight:600;line-height:1.25}
+  .ds-dev span.sub{display:block;font-size:11px;color:var(--dim2);font-family:var(--mono);margin-top:2px}
+  .ds-sep{width:1px;height:30px;background:var(--line-soft)}
+  .ds-sync{margin-left:auto;font-size:11.5px;color:var(--dim2);font-family:var(--mono);white-space:nowrap}
+
+  /* ---------- switch / combo / presets ---------- */
+  .switch{
+    position:relative;width:44px;height:24px;border-radius:999px;cursor:pointer;
+    background:var(--seg-bg);border:1px solid var(--line);transition:.18s;padding:0;flex:0 0 auto;
+  }
+  .switch i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:.18s}
+  .switch[aria-checked="true"]{background:var(--accent-soft);border-color:var(--accent-line)}
+  .switch[aria-checked="true"] i{left:22px;background:var(--accent)}
+  .switch:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
+  .note{font-size:11.5px;line-height:1.7;color:var(--dim2);margin-top:12px}
+
+  .brow{row-gap:8px}
+  .combo-editor{grid-column:2 / -1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0}
+  .combo-editor[hidden]{display:none}
+  .modchips{display:inline-flex;gap:5px;flex-wrap:wrap}
+  .modchip{
+    border:1px solid var(--line);background:var(--tile);color:var(--dim);
+    font-family:inherit;font-size:11.5px;font-weight:550;padding:5px 10px;border-radius:7px;cursor:pointer;transition:.15s;
+  }
+  .modchip:hover{color:var(--text)}
+  .modchip.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+  select.combo-key{width:150px}
+  .combo-prev{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-left:2px}
+  .combo-prev b{color:var(--text);font-weight:600}
+
+  .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .mode-card{
+    position:relative;display:flex;flex-direction:column;gap:8px;
+    padding:18px 18px 16px;border-radius:14px;border:1px solid var(--line);background:var(--tile);transition:.16s;
+  }
+  .mode-card.active{border-color:var(--accent-line);background:var(--accent-soft)}
+  .mode-card h4{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .mode-card h4 em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--accent);border:1px solid var(--accent-line);border-radius:999px;padding:2px 8px}
+  .mode-card p{font-size:12px;line-height:1.65;color:var(--dim)}
+  .mode-chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+  .mode-chips span{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:6px;background:var(--seg-bg);border:1px solid var(--line-soft);color:var(--dim)}
+  .mode-card .btn{align-self:flex-start;margin-top:auto}
+  .preset-save{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+  .text-input{
+    flex:1 1 220px;min-width:0;background:var(--input-bg);color:var(--text);
+    border:1px solid var(--line);border-radius:9px;padding:8px 11px;
+    font-family:inherit;font-size:12.5px;outline:none;transition:.16s;
+  }
+  .text-input:focus{border-color:var(--accent-line)}
+  .preset-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+  .preset-row:last-child{border-bottom:0}
+  .preset-row .info{min-width:0;flex:1}
+  .preset-row .info b{display:block;font-size:12.5px;font-weight:550;margin-bottom:3px}
+  .preset-row .info span{display:block;font-size:11px;color:var(--dim2);font-family:var(--mono);line-height:1.5}
+  .preset-row .acts{display:flex;gap:7px;flex:0 0 auto}
+  .preset-row .acts .btn{padding:6px 12px;font-size:11.5px}
+  .empty-tip{font-size:12px;color:var(--dim2);padding:4px 0}
+
   @media (max-width:820px){
     .shell{grid-template-columns:1fr;padding:0 18px 88px}
     nav{position:static;flex-direction:row;overflow:auto;gap:6px;padding:16px 0 0}
     .nav-item{white-space:nowrap}
     main{padding:18px 0 0}
-    header{padding:13px 18px;gap:10px}
+    .header-inner{padding:13px 18px;gap:10px}
+    .status-inner{padding:9px 18px;gap:12px}
     .hgroup{gap:10px}
-    .device-chip{display:none}
     .dpi-meta{margin-left:0;width:100%}
     .brow{grid-template-columns:32px 1fr;row-gap:8px}
     .brow .ctl{grid-column:1 / -1}
+    .combo-editor{grid-column:1 / -1}
     .drow{grid-template-columns:22px 80px minmax(0,1fr) 16px;gap:10px}
     .drow-val input{width:58px;font-size:17px}
+    .landing{padding:16px 18px 20px}
+    .landing-card{padding:26px 22px 20px}
+    .landing-card h2{font-size:25px}
+    .mode-grid{grid-template-columns:1fr}
+    .ds-sync{margin-left:0;width:100%}
+    .ds-sep{display:none}
   }
   @media (max-width:560px){
     .brand h1{display:none}
-    .batt .pct{display:none}
+    .batt-big .batt-state{display:none}
     #connectBtn{padding:8px 12px}
     .dpi-readout .num{font-size:44px}
+    .landing-meta{flex-direction:column;gap:4px}
+    .device-strip{gap:10px;padding:10px 12px}
+    .batt-big{padding:4px 6px}
   }
   @media (max-width:400px){
     .nav-item{padding:8px;gap:7px;font-size:12px}
@@ -415,40 +519,81 @@
 </style>
 <script>
   (function () {
-    var t = "dark";
+    var p = "auto";
     try {
       var s = localStorage.getItem("evnia.spk9418.theme");
-      if (s === "light" || s === "dark") t = s;
+      if (s === "auto" || s === "light" || s === "dark") p = s;
     } catch (e) {}
+    var t = p;
+    if (p === "auto") {
+      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+    }
+    document.documentElement.dataset.themeMode = p;
     document.documentElement.dataset.theme = t;
   })();
 </script>
 </head>
 <body>
-<div class="app">
+<div class="app" id="appRoot" data-view="landing">
 
-  <header>
-    <div class="brand">
-      <div class="mark">
-        <svg viewBox="0 0 24 24"><path d="M12 3.5c-3.6 0-6 2.6-6 6.2v4.6c0 3.6 2.4 6.2 6 6.2s6-2.6 6-6.2V9.7c0-3.6-2.4-6.2-6-6.2Z"/><path d="M12 3.8v6.4"/></svg>
+  <!-- ============ LANDING ============ -->
+  <section class="landing" id="landingView">
+    <div class="landing-top">
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 24 24"><path d="M12 3.5c-3.6 0-6 2.6-6 6.2v4.6c0 3.6 2.4 6.2 6 6.2s6-2.6 6-6.2V9.7c0-3.6-2.4-6.2-6-6.2Z"/><path d="M12 3.8v6.4"/></svg>
+        </div>
+        <h1>PHILIPS F1 DRIVER<small>EVNIA SPK9418 · WEBHID</small></h1>
       </div>
-      <h1>PHILIPS F1 DRIVER<small>EVNIA SPK9418 · WEBHID</small></h1>
-    </div>
-    <div class="hgroup">
-      <div class="device-chip">
-        <span class="dot" id="chipDot"></span>
-        <span id="chipText">未连接设备</span>
-      </div>
-      <div class="batt" id="battChip" role="button" tabindex="0" title="电量">
-        <span class="batt-shell"><i class="batt-fill" id="battFill"></i></span>
-        <svg class="bolt" viewBox="0 0 24 24"><path d="M13.4 2 5.4 13.2h5.1L9.2 22l8.2-11.4h-5.2z"/></svg>
-        <span class="pct" id="battPct">--%</span>
-      </div>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换日间 / 夜间模式" title="切换日间 / 夜间模式">
+      <button class="icon-btn" id="landingThemeBtn" type="button" aria-label="切换主题" title="切换主题">
+        <svg class="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/></svg>
         <svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"/></svg>
       </button>
-      <button class="btn primary" id="connectBtn">连接鼠标</button>
+    </div>
+
+    <div class="landing-main">
+      <div class="landing-card">
+        <div class="landing-kicker">WEBHID · NO INSTALL</div>
+        <h2>把驱动收进一个网页。</h2>
+        <p class="landing-lead">飞利浦 F1（Evnia SPK9418）的网页驱动。插上线或 2.4G 接收器，连接后即可调 DPI、回报率、按键、传感器开关与配置预设。</p>
+        <button class="btn primary landing-connect" id="landingConnectBtn" type="button">连接鼠标</button>
+        <div class="landing-hint" id="landingHint">需要桌面版 Chrome / Edge 89+，首次连接会弹出设备授权</div>
+        <div class="landing-meta">
+          <span>驱动版本 <b id="verLanding">v1.3.0</b></span>
+          <span>纯前端 · 配置写入鼠标板载</span>
+        </div>
+        <details class="changelog" id="changelog">
+          <summary>
+            <span>更新日志</span>
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="changelog-body" id="changelogBody"></div>
+        </details>
+      </div>
+    </div>
+
+    <div class="landing-foot">非官方工具，与飞利浦 / Evnia 无关 · 配置写入鼠标，本页另存一份副本</div>
+  </section>
+
+  <!-- ============ MAIN APP ============ -->
+  <div class="main-view" id="mainView">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 24 24"><path d="M12 3.5c-3.6 0-6 2.6-6 6.2v4.6c0 3.6 2.4 6.2 6 6.2s6-2.6 6-6.2V9.7c0-3.6-2.4-6.2-6-6.2Z"/><path d="M12 3.8v6.4"/></svg>
+        </div>
+        <h1>PHILIPS F1 DRIVER<small>EVNIA SPK9418 · WEBHID</small></h1>
+      </div>
+      <div class="hgroup">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="切换主题" title="切换主题">
+          <svg class="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"/></svg>
+        </button>
+        <button class="btn ghost" id="connectBtn" type="button">断开连接</button>
+      </div>
     </div>
   </header>
 
@@ -466,6 +611,10 @@
         <svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="11" rx="3.5"/><path d="M9 10v4m6-4v4"/></svg>
         <span>按键</span>
       </div>
+      <div class="nav-item" data-tab="presets">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        <span>预设</span>
+      </div>
       <div class="nav-item" data-tab="about">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 8.2v.1"/></svg>
         <span>说明</span>
@@ -473,6 +622,23 @@
     </nav>
 
     <main>
+      <div class="device-strip" id="deviceStrip">
+        <div class="ds-dev">
+          <span class="dot" id="chipDot"></span>
+          <div>
+            <b id="chipText">未连接设备</b>
+            <span class="sub" id="dsSub">等待连接</span>
+          </div>
+        </div>
+        <div class="ds-sep" aria-hidden="true"></div>
+        <div class="batt-big" id="battChip" role="button" tabindex="0" title="电量">
+          <span class="batt-shell"><i class="batt-fill" id="battFill"></i></span>
+          <svg class="bolt" viewBox="0 0 24 24"><path d="M13.4 2 5.4 13.2h5.1L9.2 22l8.2-11.4h-5.2z"/></svg>
+          <b class="pct" id="battPct">--%</b>
+          <span class="batt-state" id="battState">点击刷新</span>
+        </div>
+        <div class="ds-sync" id="stripSync">待命</div>
+      </div>
 
       <!-- ============ DPI ============ -->
       <section class="panel active" id="panel-dpi">
@@ -577,6 +743,38 @@
         </div>
 
         <div class="card card-pad">
+          <div class="card-head"><h3>传感器功能</h3><span id="flagRaw">功能位 0x01</span></div>
+          <div class="row">
+            <div class="txt">
+              <b>直线修正</b>
+              <span>把接近水平或垂直的移动吸附成直线。画图、办公更稳；FPS 通常关闭。</span>
+            </div>
+            <div class="ctl">
+              <button class="switch" type="button" role="switch" data-flag="angleSnap" aria-checked="true" aria-label="直线修正"><i></i></button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>波纹控制</b>
+              <span>传感器对高速移动做平滑处理，抑制光标抖动；可能略微增加延迟。</span>
+            </div>
+            <div class="ctl">
+              <button class="switch" type="button" role="switch" data-flag="ripple" aria-checked="false" aria-label="波纹控制"><i></i></button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>MotionSync</b>
+              <span>让传感器采样与回报率对齐，移动轨迹更均匀；高回报率下更耗电。</span>
+            </div>
+            <div class="ctl">
+              <button class="switch" type="button" role="switch" data-flag="motionSync" aria-checked="false" aria-label="MotionSync"><i></i></button>
+            </div>
+          </div>
+          <div class="note">三项对应配置页偏移 50 的功能位（bit0 / bit4 / bit5）。已实测可写入并原样读回；具体手感差异以实际使用为准，出厂默认仅开启直线修正。</div>
+        </div>
+
+        <div class="card card-pad">
           <div class="hint">
             <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
             <div>回报率在 2.4G 连接下生效；有线模式由 USB 端点固定为 1 ms。</div>
@@ -604,7 +802,7 @@
       <section class="panel" id="panel-buttons">
         <div class="page-head">
           <h2>按键</h2>
-          <p>把物理按键映射到鼠标、键盘或多媒体功能。键码取自设备固件，写入即生效；宏录制未开放。</p>
+          <p>把物理按键映射到鼠标、键盘、组合键或多媒体功能。键码取自设备固件，写入即生效；宏录制未开放。</p>
         </div>
         <div class="card card-pad">
           <div id="btnList"></div>
@@ -613,6 +811,35 @@
           <div class="hint warn">
             <svg viewBox="0 0 24 24"><path d="M12 6.5 4.5 19h15L12 6.5Z"/><path d="M12 11v3.5M12 16.8v.1"/></svg>
             <div>把「左键」改成其它功能后，将无法用鼠标点击恢复。请确保手边有键盘，或提前把功能设回左键。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PRESETS ============ -->
+      <section class="panel" id="panel-presets">
+        <div class="page-head">
+          <h2>预设</h2>
+          <p>一键切换常用模式，或把当前整套配置存成命名预设。预设只保存在本机浏览器，应用时写入鼠标。</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>模式</h3><span>只改性能相关项，保留 DPI 与按键</span></div>
+          <div class="mode-grid" id="modeGrid"></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>自定义预设</h3><span>保存整套配置快照</span></div>
+          <div class="preset-save">
+            <input class="text-input" id="presetName" maxlength="24" placeholder="给当前配置起个名字，例如：桌面 / 某游戏" aria-label="预设名称" />
+            <button class="btn" id="savePreset" type="button">保存当前配置</button>
+          </div>
+          <div id="presetList"></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="hint">
+            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
+            <div>飞利浦 F1 板载只有 1 组配置（当前设置已直接写入鼠标）。多套配置用这里的「自定义预设」替代，相当于官方驱动的软件配置档；导出 JSON 时会一并带上。</div>
           </div>
         </div>
       </section>
@@ -627,7 +854,7 @@
         <div class="card card-pad">
           <div class="card-head"><h3>为什么是网页</h3></div>
           <p style="font-size:12.5px;line-height:1.85;color:var(--dim)">
-            官方驱动是一个 180 MB 的 Electron 外壳加一个 .NET 本地服务。而这只鼠标的全部可调参数，
+            官方驱动是一个 144 MB 的 Electron 外壳加一个 .NET 本地服务。而这只鼠标的全部可调参数，
             本质上就是几十条 64 字节的 HID 报文。浏览器自带的 WebHID 就能直接发这些报文，
             所以整个驱动可以是一个 HTML 文件。
           </p>
@@ -637,12 +864,12 @@
           <div class="card-head"><h3>已知限制</h3></div>
           <div class="kv">
             <dt>读回设备状态</dt><dd>支持：<b style="font-family:var(--mono);font-weight:500">55 0E A5 0B</b> 读页，连接后自动同步一次</dd>
-            <dt>电量</dt><dd>2.4G 连接时显示在右上角，插线充电会标出闪电</dd>
+            <dt>电量</dt><dd>显示在主内容区顶部的设备状态条，2.4G 下显示百分比与充电状态</dd>
             <dt>回报率</dt><dd>2.4G 下可选 125–1000 Hz；有线固定 1 ms</dd>
             <dt>休眠</dt><dd>休眠延时在性能页可调，移动即可唤醒</dd>
             <dt>蓝牙</dt><dd>蓝牙通道不暴露配置接口，浏览器枚举不到 —— 改配置请插线或用 2.4G 接收器</dd>
             <dt>RGB 灯效</dt><dd>该型号无灯效控制（驱动内 SupEffect=false）</dd>
-            <dt>宏 / 配置档</dt><dd>宏走独立存储区，尚未逆向；板载只有 1 组配置</dd>
+            <dt>宏 / 配置档</dt><dd>宏走独立存储区，尚未接入；板载只有 1 组配置（已生效），多套配置用「预设」页的软件预设替代</dd>
             <dt>浏览器</dt><dd>Chrome / Edge 89+，需 HTTPS 或 localhost</dd>
           </div>
         </div>
@@ -670,22 +897,25 @@
         <div class="card card-pad">
           <div class="hint">
             <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
-            <div>所有配置只存在这台电脑的浏览器 localStorage 里，不上传、不联网。非官方工具，与飞利浦 / Evnia 无关。</div>
+            <div>配置会直接写入鼠标板载，换电脑依然生效；本页只在浏览器 localStorage 另存一份副本用于回显、预设和导入导出，不上传、不联网。非官方工具，与飞利浦 / Evnia 无关。</div>
           </div>
         </div>
       </section>
 
-      <div class="sig">纯前端 WebHID · 无安装包 · 无后台进程 · 配置仅存本地 · v1.2.0</div>
+      <div class="sig">纯前端 WebHID · 无安装包 · 无后台进程 · 配置写入鼠标 · <span id="verSig">v1.3.0</span></div>
     </main>
   </div>
 
   <div class="statusbar">
-    <div class="seg-dot"><span class="dot" id="barDot"></span><span id="barText">未连接</span></div>
-    <div class="right">
-      <div class="sync" id="syncState"><span class="sdot"></span><span id="syncText">待命</span></div>
-      <span id="clock">--:--:--</span>
+    <div class="status-inner">
+      <div class="seg-dot"><span class="dot" id="barDot"></span><span id="barText">未连接</span></div>
+      <div class="right">
+        <div class="sync" id="syncState"><span class="sdot"></span><span id="syncText">待命</span></div>
+        <span id="clock">--:--:--</span>
+      </div>
     </div>
   </div>
+  </div><!-- /main-view -->
 </div>
 
 <div class="toast" id="toast"></div>
@@ -697,8 +927,33 @@
   const VID = 0x25AA;
   const STORAGE_KEY = "evnia.spk9418.cfg.v1";
   const THEME_KEY = "evnia.spk9418.theme";
+  const PRESET_KEY = "evnia.spk9418.presets.v1";
+  const VERSION = "1.3.0";
   const PIDS = { 0x2011: "有线 USB", 0x2012: "2.4G 无线" };
   const LEVELS = 5;
+
+  const CHANGELOG = [
+    { v: "1.3.0", date: "2026-12-24", items: [
+      "新增连接页与折叠更新日志，已授权设备启动自动连接",
+      "主题支持跟随系统，默认自动",
+      "新增直线修正 / 波纹控制 / MotionSync 开关（已真机验证写入与读回）",
+      "按键支持常用组合键（复制、粘贴、撤销等）与自定义组合键",
+      "新增预设：游戏模式（去抖 2 ms · MotionSync 关 · 1000 Hz）、省电模式（MotionSync 开 · 125 Hz）与自定义预设",
+      "电量与设备状态移到主内容区顶部，适配 4K 宽屏",
+    ] },
+    { v: "1.2.0", date: "2026-11-29", items: [
+      "新增日间 / 夜间主题与电量显示",
+      "DPI 改为 5 档，连接后自动读回配置",
+      "补充蓝牙模式无法配置的说明",
+    ] },
+    { v: "1.1.0", date: "2026-11-29", items: [
+      "回报率 125–1000 Hz（2.4G 生效）",
+      "新增按键去抖、自动休眠与从鼠标读取配置",
+    ] },
+    { v: "1.0.0", date: "2026-11-28", items: [
+      "首个版本：5 档 DPI、LOD、六个按键重映射、电量查询",
+    ] },
+  ];
 
   // 已验证的功能码：写入值 = [类别, 码 lo, 码 hi, 0]
   const FUNCS = [
@@ -744,6 +999,34 @@
     ["右 Ctrl", 0xE4], ["右 Shift", 0xE5], ["右 Alt", 0xE6], ["右 Win", 0xE7],
   ];
 
+  // 组合键：修饰键位图（Ctrl 1 / Shift 2 / Alt 4 / Win 8）+ 一个主键（HID Usage）
+  const MODS = [
+    { bit: 1, label: "Ctrl" },
+    { bit: 2, label: "Shift" },
+    { bit: 4, label: "Alt" },
+    { bit: 8, label: "Win" },
+  ];
+  const COMBO_PRESETS = [
+    { usage: 6,  mod: 1, label: "复制" },
+    { usage: 25, mod: 1, label: "粘贴" },
+    { usage: 27, mod: 1, label: "剪切" },
+    { usage: 29, mod: 1, label: "撤销" },
+    { usage: 28, mod: 1, label: "重做" },
+    { usage: 4,  mod: 1, label: "全选" },
+    { usage: 22, mod: 1, label: "保存" },
+    { usage: 9,  mod: 1, label: "查找" },
+    { usage: 26, mod: 1, label: "关闭标签页" },
+    { usage: 23, mod: 1, label: "新建标签页" },
+    { usage: 43, mod: 1, label: "下一个标签页" },
+    { usage: 43, mod: 3, label: "上一个标签页" },
+    { usage: 43, mod: 4, label: "切换窗口" },
+    { usage: 61, mod: 4, label: "关闭窗口" },
+    { usage: 7,  mod: 8, label: "显示桌面" },
+    { usage: 8,  mod: 8, label: "资源管理器" },
+    { usage: 41, mod: 3, label: "任务管理器" },
+  ];
+  const COMBO_PRESET_MAP = Object.fromEntries(COMBO_PRESETS.map((c) => [`k:${c.usage}.${c.mod}`, c]));
+
   // 多媒体键：HID Consumer Usage。写入值 = [0x30, 码 lo, 码 hi, 0]
   const MEDIA = [
     ["静音", 0xE2], ["音量 −", 0xEA], ["音量 +", 0xE9],
@@ -767,9 +1050,32 @@
     rate: 3,        // 回报率档位 0=125 / 1=250 / 2=500 / 3=1000，写入时 +1
     debounce: 10,   // 按键去抖 1–30 ms（配置页偏移 51）
     sleep: 255,     // 自动休眠分钟数（配置页偏移 52），255 = 不自动休眠
+    // 配置页偏移 50 功能位：bit0 直线修正 / bit4 波纹控制 / bit5 MotionSync
+    angleSnap: true,
+    ripple: false,
+    motionSync: false,
+    flagsRaw: 0x01, // 设备回读的原始功能位，保留未知位
     // 索引 0 保留，1..8 对应 8 个按键位
     slots: [null, "left", "right", "middle", "back", "forward", "dpiCycle", "scrollUp", "scrollDown"],
   };
+
+  // 内置模式：只覆盖性能相关字段，保留 DPI / LOD / 按键
+  const BUILTIN_PRESETS = [
+    {
+      id: "game",
+      name: "游戏模式",
+      desc: "最低按键延迟与最高回报率，适合 FPS 与竞技游戏。",
+      chips: ["去抖 2 ms", "MotionSync 关", "1000 Hz"],
+      patch: { debounce: 2, motionSync: false, rate: 3 },
+    },
+    {
+      id: "eco",
+      name: "省电模式",
+      desc: "降低回报率并开启 MotionSync，办公与长续航优先。",
+      chips: ["MotionSync 开", "125 Hz", "去抖保持不变"],
+      patch: { motionSync: true, rate: 0 },
+    },
+  ];
 
   // 把槽位值解析成 {cat, code} 或 {cat, mod, usage}
   function slotFunc(id) {
@@ -802,21 +1108,48 @@
 
   /* ---------------- theme ---------------- */
 
-  function theme() {
-    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  function themePref() {
+    const m = document.documentElement.dataset.themeMode;
+    return m === "light" || m === "dark" ? m : "auto";
   }
 
-  function applyTheme(t, persist) {
+  function systemTheme() {
+    if (typeof window === "undefined" || !window.matchMedia) return "dark";
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  function resolvedTheme(pref = themePref()) {
+    return pref === "auto" ? systemTheme() : pref;
+  }
+
+  function themeLabel(pref, resolved) {
+    if (pref === "auto") return `跟随系统（当前${resolved === "light" ? "亮色" : "暗色"}）`;
+    return pref === "light" ? "亮色" : "暗色";
+  }
+
+  function applyTheme(pref, persist) {
+    if (pref !== "auto" && pref !== "light" && pref !== "dark") pref = "auto";
+    const t = resolvedTheme(pref);
+    document.documentElement.dataset.themeMode = pref;
     document.documentElement.dataset.theme = t;
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", t === "light" ? "#f3f4ef" : "#0a0b0d");
-    const btn = $("#themeBtn");
-    const label = t === "light" ? "切换到夜间模式" : "切换到日间模式";
-    btn.title = label;
-    btn.setAttribute("aria-label", label);
+    const next = pref === "auto" ? "light" : pref === "light" ? "dark" : "auto";
+    const nextLabel = next === "auto" ? "跟随系统" : next === "light" ? "亮色" : "暗色";
+    const label = `主题：${themeLabel(pref, t)} · 点击切换为${nextLabel}`;
+    [$("#themeBtn"), $("#landingThemeBtn")].forEach((btn) => {
+      if (!btn) return;
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+    });
     if (persist) {
-      try { localStorage.setItem(THEME_KEY, t); } catch {}
+      try { localStorage.setItem(THEME_KEY, pref); } catch {}
     }
+  }
+
+  function cycleTheme() {
+    const cur = themePref();
+    applyTheme(cur === "auto" ? "light" : cur === "light" ? "dark" : "auto", true);
   }
 
   function clampDpi(v) {
@@ -826,27 +1159,64 @@
 
   /* ---------------- state ---------------- */
 
+  function featureByte(s) {
+    const known = 0x01 | 0x10 | 0x20;
+    let b = (Number.isInteger(s.flagsRaw) ? s.flagsRaw : 0x01) & ~known;
+    if (s.angleSnap) b |= 0x01;
+    if (s.ripple) b |= 0x10;
+    if (s.motionSync) b |= 0x20;
+    return b & 0xff;
+  }
+
+  function normalizeSlot(id) {
+    if (typeof id !== "string") return "none";
+    if (FUNC_MAP[id]) return id;
+    if (/^mm:\d+$/.test(id)) return id;
+    const m = /^k:(\d+)(?:\.(\d+))?$/.exec(id);
+    if (m) {
+      const usage = Math.min(255, Math.max(0, Number(m[1]) || 0));
+      const mod = Math.min(15, Math.max(0, Number(m[2]) || 0));
+      return `k:${usage}.${mod}`;
+    }
+    return "none";
+  }
+
+  function normalizeState(s) {
+    s = s && typeof s === "object" ? s : {};
+    const src = Array.isArray(s.dpi) ? s.dpi : [];
+    const dpi = DEFAULT_STATE.dpi.map((fallback, i) => {
+      const v = Number(src[i]);
+      return Number.isFinite(v) ? clampDpi(v) : fallback;
+    });
+    const levels = Math.min(LEVELS, Math.max(1, Number(s.levels) || 5));
+    const flagsRaw = Number.isInteger(s.flagsRaw) && s.flagsRaw >= 0 && s.flagsRaw <= 255 ? s.flagsRaw : 0x01;
+    const angleSnap = typeof s.angleSnap === "boolean" ? s.angleSnap : !!(flagsRaw & 0x01);
+    const ripple = typeof s.ripple === "boolean" ? s.ripple : !!(flagsRaw & 0x10);
+    const motionSync = typeof s.motionSync === "boolean" ? s.motionSync : !!(flagsRaw & 0x20);
+    const slots = Array.isArray(s.slots) && s.slots.length === 9
+      ? [null, ...s.slots.slice(1).map(normalizeSlot)]
+      : DEFAULT_STATE.slots.slice();
+    return {
+      dpi,
+      levels,
+      active: Math.min(levels - 1, Math.max(0, Number(s.active) || 0)),
+      lod: s.lod === 2 ? 2 : 1,
+      rate: Number.isInteger(s.rate) && s.rate >= 0 && s.rate <= 3 ? s.rate : 3,
+      debounce: Math.min(30, Math.max(1, Number(s.debounce) || 10)),
+      sleep: Number.isInteger(s.sleep) && s.sleep >= 1 && s.sleep <= 255 ? s.sleep : 255,
+      angleSnap,
+      ripple,
+      motionSync,
+      flagsRaw,
+      slots,
+    };
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(DEFAULT_STATE);
-      const s = JSON.parse(raw);
-      const src = Array.isArray(s.dpi) ? s.dpi : [];
-      const dpi = DEFAULT_STATE.dpi.map((fallback, i) => {
-        const v = Number(src[i]);
-        return Number.isFinite(v) ? clampDpi(v) : fallback;
-      });
-      const levels = Math.min(LEVELS, Math.max(1, Number(s.levels) || 5));
-      return {
-        dpi,
-        levels,
-        active: Math.min(levels - 1, Math.max(0, Number(s.active) || 0)),
-        lod: s.lod === 2 ? 2 : 1,
-        rate: Number.isInteger(s.rate) && s.rate >= 0 && s.rate <= 3 ? s.rate : 3,
-        debounce: Math.min(30, Math.max(1, Number(s.debounce) || 10)),
-        sleep: Number.isInteger(s.sleep) && s.sleep >= 1 && s.sleep <= 255 ? s.sleep : 255,
-        slots: Array.isArray(s.slots) && s.slots.length === 9 ? s.slots : DEFAULT_STATE.slots.slice(),
-      };
+      return normalizeState(JSON.parse(raw));
     } catch {
       return structuredClone(DEFAULT_STATE);
     }
@@ -854,6 +1224,28 @@
 
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  /* ---------------- custom presets ---------------- */
+
+  let customPresets = loadPresets();
+
+  function loadPresets() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]");
+      if (!Array.isArray(arr)) return [];
+      return arr.filter((p) => p && typeof p.name === "string" && p.state).slice(0, 16).map((p) => ({
+        id: typeof p.id === "string" ? p.id : "p-" + Math.random().toString(36).slice(2, 9),
+        name: p.name.slice(0, 24),
+        state: normalizeState(p.state),
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  function savePresets() {
+    try { localStorage.setItem(PRESET_KEY, JSON.stringify(customPresets)); } catch {}
   }
 
   /* ---------------- packets ---------------- */
@@ -871,7 +1263,7 @@
       p[14 + i * 2] = (v >> 8) & 0xff;
     }
     p[49] = s.lod;
-    p[50] = 0x01;                                   // bit0 直线修正 / bit4 波纹 / bit5 MotionSync
+    p[50] = featureByte(s);                         // bit0 直线修正 / bit4 波纹 / bit5 MotionSync，保留未知位
     p[51] = Math.min(30, Math.max(1, Number(s.debounce) || 10));  // 按键去抖 ms
     p[52] = (Number.isInteger(s.sleep) ? s.sleep : 255) & 0xff;   // 自动休眠分钟数，255 = 不自动
     p[53] = 0xff;                                   // HighSpeed 标志，保持出厂值
@@ -935,6 +1327,11 @@
     return null;
   }
 
+  function showView(view) {
+    const root = $("#appRoot");
+    if (root) root.dataset.view = view === "app" ? "app" : "landing";
+  }
+
   async function connect() {
     if (!hidSupported()) {
       toast("当前浏览器不支持 WebHID，请用 Chrome / Edge");
@@ -957,24 +1354,41 @@
     bindDevice(target);
   }
 
+  async function disconnect() {
+    if (!device) return;
+    const d = device;
+    unbind(null);
+    try { await d.close(); } catch {}
+    toast("已断开连接");
+  }
+
+  function applyHashTab() {
+    const hash = (location.hash || "").replace("#", "");
+    if (hash && $(`.nav-item[data-tab="${hash}"]`)) activateTab(hash);
+  }
+
   function bindDevice(dev) {
-    if (device) {
+    if (device && device !== dev) {
       try { device.removeEventListener("inputreport", onInputReport); } catch {}
     }
     device = dev;
     dev.addEventListener("inputreport", onInputReport);
-    dev.addEventListener("disconnect", () => { unbind("设备已断开"); });
+    dev.addEventListener("disconnect", () => { if (device === dev) unbind("设备已断开"); });
     dev.addEventListener("close", () => { if (device === dev) unbind("设备已关闭"); });
 
     const pid = dev.productId;
     const kind = PIDS[pid] || "未知连接";
-    const name = (dev.productName || "SPK9418").replace(/^Philips Evnia /, "");
-    $("#chipText").innerHTML = `<b>${escapeHtml(name)}</b> · ${kind}`;
+    const rawName = (dev.productName || "").replace(/^Philips Evnia /, "").trim();
+    const name = (!rawName || /receiver/i.test(rawName)) ? "飞利浦 F1" : rawName;
+    $("#chipText").textContent = name;
+    $("#dsSub").textContent = kind;
     $("#barText").textContent = `${name} · ${kind}`;
     $("#chipDot").classList.add("on");
     $("#barDot").classList.add("on");
-    $("#connectBtn").textContent = "重新连接";
+    $("#connectBtn").textContent = "断开连接";
     setSync("idle", "已连接");
+    showView("app");
+    applyHashTab();
     toast("已连接 · " + kind);
 
     // 连上后读一次设备真值，避免页面显示的是上次缓存
@@ -987,6 +1401,9 @@
   }
 
   function unbind(msg) {
+    if (device) {
+      try { device.removeEventListener("inputreport", onInputReport); } catch {}
+    }
     device = null;
     pendingRead = null;
     pendingBatt = null;
@@ -995,12 +1412,14 @@
     clearTimeout(readTimer);
     clearTimeout(battTimer);
     $("#chipText").textContent = "未连接设备";
+    $("#dsSub").textContent = "等待连接";
     $("#barText").textContent = "未连接";
     $("#chipDot").classList.remove("on");
     $("#barDot").classList.remove("on");
     $("#connectBtn").textContent = "连接鼠标";
     setSync("idle", "待命");
     renderBattery();
+    showView("landing");
     if (msg) toast(msg);
   }
 
@@ -1087,6 +1506,7 @@
       const v = d[13 + i * 2] | (d[14 + i * 2] << 8);
       dpi.push(v >= 50 && v <= 12000 ? clampDpi(v) : state.dpi[i]);
     }
+    const flags = Number.isInteger(d[50]) ? d[50] : featureByte(state);
     state = Object.assign({}, state, {
       dpi,
       levels,
@@ -1095,6 +1515,10 @@
       rate: Math.min(3, Math.max(0, (d[10] || 1) - 1)),
       debounce: Math.min(30, Math.max(1, d[51] || 10)),
       sleep: d[52] || 255,
+      flagsRaw: flags,
+      angleSnap: !!(flags & 0x01),
+      ripple: !!(flags & 0x10),
+      motionSync: !!(flags & 0x20),
     });
     saveState();
     renderAll();
@@ -1318,52 +1742,255 @@
 
   function renderBattery() {
     const el = $("#battChip");
+    const stateEl = $("#battState");
+    if (!el) return;
     if (!battery) {
-      el.classList.remove("show", "low", "crit", "charging");
+      el.classList.remove("low", "crit", "charging");
       $("#battFill").style.width = "0%";
       $("#battPct").textContent = "--%";
+      const wired = device && device.productId === 0x2011;
+      if (stateEl) stateEl.textContent = wired ? "有线供电" : "点击刷新";
+      el.title = wired ? "有线连接" : "电量 · 点击刷新";
       return;
     }
-    el.classList.add("show");
     el.classList.toggle("low", battery.level <= 30 && battery.level > 10);
     el.classList.toggle("crit", battery.level <= 10);
     el.classList.toggle("charging", battery.charging);
     $("#battFill").style.width = `${Math.max(4, battery.level)}%`;
     $("#battPct").textContent = `${battery.level}%`;
+    if (stateEl) stateEl.textContent = battery.charging ? "充电中" : "2.4G 电量";
     el.title = `电量 ${battery.level}%${battery.charging ? " · 充电中" : ""} · 点击刷新`;
   }
+
+  function renderFlags() {
+    $$(".switch[data-flag]").forEach((btn) => {
+      btn.setAttribute("aria-checked", state[btn.dataset.flag] ? "true" : "false");
+    });
+    const el = $("#flagRaw");
+    if (el) el.textContent = `功能位 0x${featureByte(state).toString(16).padStart(2, "0").toUpperCase()}`;
+  }
+
+  function keyLabel(usage) {
+    const k = KEYS.find(([, u]) => u === usage);
+    return k ? k[0] : `键 0x${Number(usage).toString(16).toUpperCase()}`;
+  }
+
+  function comboLabel(usage, mod) {
+    const parts = MODS.filter((m) => mod & m.bit).map((m) => m.label);
+    parts.push(keyLabel(usage));
+    return parts.join(" + ");
+  }
+
+  function parseSlotCombo(id) {
+    if (typeof id !== "string") return null;
+    const m = /^k:(\d+)\.(\d+)$/.exec(id);
+    if (!m) return null;
+    return { usage: Number(m[1]), mod: Number(m[2]) };
+  }
+
+  const openCombo = new Set();
 
   function renderButtons() {
     const wrap = $("#btnList");
     wrap.innerHTML = "";
+    const nonModKeys = KEYS.filter(([, usage]) => usage < 0xE0);
     const opt = (id, label, cur) =>
       `<option value="${id}"${id === cur ? " selected" : ""}>${label}</option>`;
     for (const meta of BUTTON_META) {
       const row = document.createElement("div");
       row.className = "brow";
-      const cur = state.slots[meta.n] || "none";
+      row.dataset.n = String(meta.n);
+      const cur = normalizeSlot(state.slots[meta.n] || "none");
       const mouse = FUNCS.filter((f) => !(meta.n === 1 && f.id === "none"))
         .map((f) => opt(f.id, f.label, cur)).join("");
-      const keys = KEYS.map(([label, usage]) => opt("k:" + usage, label, cur)).join("");
+      const combos = COMBO_PRESETS.map((c) => {
+        const id = `k:${c.usage}.${c.mod}`;
+        return opt(id, `${comboLabel(c.usage, c.mod)} · ${c.label}`, cur);
+      }).join("");
+      const parsed = parseSlotCombo(cur);
+      const isCustom = !!parsed && (openCombo.has(meta.n) || (parsed.mod > 0 && !COMBO_PRESET_MAP[cur]));
+      const customOpt = isCustom
+        ? `<option value="${cur}" data-custom selected>自定义：${comboLabel(parsed.usage, parsed.mod)}</option>`
+        : "";
+      const keys = nonModKeys.map(([label, usage]) => opt("k:" + usage + ".0", label, cur)).join("");
       const media = MEDIA.map(([label, code]) => opt("mm:" + code, label, cur)).join("");
+      const edUsage = parsed ? parsed.usage : 6;
+      const edMod = parsed ? parsed.mod : 1;
+      const chips = MODS.map((m) =>
+        `<button type="button" class="modchip${edMod & m.bit ? " on" : ""}" data-mod="${m.bit}" aria-pressed="${edMod & m.bit ? "true" : "false"}">${m.label}</button>`
+      ).join("");
+      const keyOpts = nonModKeys.map(([label, usage]) =>
+        `<option value="${usage}"${usage === edUsage ? " selected" : ""}>${label}</option>`
+      ).join("");
       row.innerHTML = `
         <div class="ico">B${meta.n}</div>
         <div class="nm"><b>${meta.name}</b><span>${meta.hint}</span></div>
         <div class="ctl">
           <select data-n="${meta.n}">
             <optgroup label="鼠标">${mouse}</optgroup>
+            <optgroup label="常用组合键">${customOpt}${combos}<option value="__combo__">自定义组合键…</option></optgroup>
             <optgroup label="键盘">${keys}</optgroup>
             <optgroup label="多媒体">${media}</optgroup>
           </select>
         </div>
+        <div class="combo-editor"${isCustom ? "" : " hidden"}>
+          <div class="modchips">${chips}</div>
+          <select class="combo-key" aria-label="组合键主键">${keyOpts}</select>
+          <span class="combo-prev">当前：<b>${comboLabel(edUsage, edMod)}</b></span>
+        </div>
       `;
       wrap.appendChild(row);
     }
-    $$("#btnList select").forEach((sel) => {
+    $$("#btnList select[data-n]").forEach((sel) => {
       sel.addEventListener("change", () => {
-        state.slots[Number(sel.dataset.n)] = sel.value;
+        const n = Number(sel.dataset.n);
+        if (sel.value === "__combo__") {
+          openCombo.add(n);
+          const cur = parseSlotCombo(state.slots[n]);
+          const usage = cur ? cur.usage : 6;
+          const mod = cur && cur.mod ? cur.mod : 1;
+          state.slots[n] = `k:${usage}.${mod}`;
+        } else {
+          openCombo.delete(n);
+          state.slots[n] = sel.value;
+        }
+        renderButtons();
         scheduleButtons();
       });
+    });
+    $$("#btnList .combo-editor").forEach((ed) => {
+      const row = ed.closest(".brow");
+      const n = Number(row.dataset.n);
+      const keySel = ed.querySelector(".combo-key");
+      const prev = ed.querySelector(".combo-prev b");
+      const applyCombo = () => {
+        let mod = 0;
+        ed.querySelectorAll(".modchip").forEach((c) => {
+          if (c.classList.contains("on")) mod |= Number(c.dataset.mod);
+        });
+        const usage = Number(keySel.value) || 4;
+        const id = `k:${usage}.${mod}`;
+        state.slots[n] = id;
+        const sel = row.querySelector("select[data-n]");
+        let co = sel.querySelector("option[data-custom]");
+        if (!co) {
+          co = document.createElement("option");
+          co.dataset.custom = "1";
+          const grp = sel.querySelector('optgroup[label="常用组合键"]');
+          grp.insertBefore(co, grp.firstChild);
+        }
+        co.value = id;
+        co.textContent = `自定义：${comboLabel(usage, mod)}`;
+        sel.value = id;
+        prev.textContent = comboLabel(usage, mod);
+        scheduleButtons();
+      };
+      ed.querySelectorAll(".modchip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const on = chip.classList.toggle("on");
+          chip.setAttribute("aria-pressed", on ? "true" : "false");
+          applyCombo();
+        });
+      });
+      keySel.addEventListener("change", applyCombo);
+    });
+  }
+
+  function presetSummary(s) {
+    const flags = [s.angleSnap ? "直线修正 开" : "直线修正 关", s.motionSync ? "MotionSync 开" : "MotionSync 关"];
+    if (s.ripple) flags.push("波纹 开");
+    return `${s.dpi[s.active]} DPI · ${[125, 250, 500, 1000][s.rate]} Hz · 去抖 ${s.debounce} ms · ${flags.join(" · ")}`;
+  }
+
+  function builtinActive(p) {
+    return Object.keys(p.patch).every((k) => state[k] === p.patch[k]);
+  }
+
+  function renderPresets() {
+    const grid = $("#modeGrid");
+    if (!grid) return;
+    grid.innerHTML = BUILTIN_PRESETS.map((p) => {
+      const on = builtinActive(p);
+      return `<div class="mode-card${on ? " active" : ""}" data-mode="${p.id}">
+        <h4>${escapeHtml(p.name)}${on ? "<em>当前</em>" : ""}</h4>
+        <p>${escapeHtml(p.desc)}</p>
+        <div class="mode-chips">${p.chips.map((c) => `<span>${escapeHtml(c)}</span>`).join("")}</div>
+        <button class="btn${on ? " ghost" : " primary"}" type="button" data-apply-mode="${p.id}">${on ? "重新应用" : "应用"}</button>
+      </div>`;
+    }).join("");
+    $$("#modeGrid [data-apply-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => applyBuiltin(btn.dataset.applyMode));
+    });
+    const list = $("#presetList");
+    if (!list) return;
+    if (!customPresets.length) {
+      list.innerHTML = `<div class="empty-tip">还没有自定义预设。调好一套配置后，在上面起个名字保存。</div>`;
+      return;
+    }
+    list.innerHTML = customPresets.map((p) => `
+      <div class="preset-row" data-id="${escapeHtml(p.id)}">
+        <div class="info"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(presetSummary(p.state))}</span></div>
+        <div class="acts">
+          <button class="btn" type="button" data-apply-preset="${escapeHtml(p.id)}">应用</button>
+          <button class="btn ghost" type="button" data-del-preset="${escapeHtml(p.id)}">删除</button>
+        </div>
+      </div>`).join("");
+    $$("#presetList [data-apply-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => applyCustomPreset(btn.dataset.applyPreset));
+    });
+    $$("#presetList [data-del-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.armed !== "1") {
+          btn.dataset.armed = "1";
+          btn.textContent = "确认删除";
+          setTimeout(() => {
+            if (btn.isConnected && btn.dataset.armed === "1") { btn.dataset.armed = ""; btn.textContent = "删除"; }
+          }, 2600);
+          return;
+        }
+        customPresets = customPresets.filter((p) => p.id !== btn.dataset.delPreset);
+        savePresets();
+        renderPresets();
+        toast("已删除预设");
+      });
+    });
+  }
+
+  async function applyBuiltin(id) {
+    const p = BUILTIN_PRESETS.find((x) => x.id === id);
+    if (!p) return;
+    Object.assign(state, p.patch);
+    state.flagsRaw = featureByte(state);
+    saveState();
+    renderAll();
+    if (device) await send(dpiPacket(state), p.name);
+    toast(`已应用：${p.name}`);
+  }
+
+  async function applyCustomPreset(id) {
+    const p = customPresets.find((x) => x.id === id);
+    if (!p) return;
+    state = normalizeState(p.state);
+    openCombo.clear();
+    saveState();
+    renderAll();
+    if (device) {
+      await send(dpiPacket(state), "预设");
+      await send(buttonPacket(state), "按键");
+    }
+    toast(`已应用：${p.name}`);
+  }
+
+  function renderChangelog() {
+    const body = $("#changelogBody");
+    if (body) {
+      body.innerHTML = CHANGELOG.map((c) =>
+        `<div class="cl-item"><h4>v${c.v}<span>${c.date}</span></h4><ul>${c.items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}</ul></div>`
+      ).join("");
+    }
+    ["#verLanding", "#verSig"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.textContent = "v" + VERSION;
     });
   }
 
@@ -1371,6 +1998,8 @@
     const el = $("#syncState");
     el.className = "sync" + (kind === "ok" ? " ok" : kind === "bad" ? " bad" : kind === "busy" ? " busy" : "");
     $("#syncText").textContent = text;
+    const strip = $("#stripSync");
+    if (strip) strip.textContent = text;
   }
 
   function escapeHtml(s) {
@@ -1407,9 +2036,29 @@
     if (!document.hidden) maybeRefreshBattery();
   });
 
-  $("#connectBtn").addEventListener("click", connect);
-  $("#themeBtn").addEventListener("click", () => {
-    applyTheme(theme() === "light" ? "dark" : "light", true);
+  $("#connectBtn").addEventListener("click", () => {
+    if (device) disconnect();
+    else connect();
+  });
+  $("#landingConnectBtn").addEventListener("click", connect);
+  $("#themeBtn").addEventListener("click", cycleTheme);
+  $("#landingThemeBtn").addEventListener("click", cycleTheme);
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onScheme = () => { if (themePref() === "auto") applyTheme("auto", false); };
+    if (mq.addEventListener) mq.addEventListener("change", onScheme);
+    else if (mq.addListener) mq.addListener(onScheme);
+  }
+
+  $$(".switch[data-flag]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.flag;
+      state[key] = !state[key];
+      state.flagsRaw = featureByte(state);
+      renderFlags();
+      scheduleConfig();
+    });
   });
 
   $$("#lodSeg button").forEach((b) => {
@@ -1455,7 +2104,8 @@
   });
 
   $("#exportCfg").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const payload = Object.assign({}, state, { presets: customPresets });
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "evnia-spk9418.json";
@@ -1468,21 +2118,16 @@
     if (!f) return;
     try {
       const s = JSON.parse(await f.text());
-      const levels = Math.min(LEVELS, Math.max(1, Number(s.levels) || 5));
-      const src = Array.isArray(s.dpi) ? s.dpi : [];
-      state = {
-        dpi: DEFAULT_STATE.dpi.map((fallback, i) => {
-          const v = Number(src[i]);
-          return Number.isFinite(v) ? clampDpi(v) : fallback;
-        }),
-        levels,
-        active: Math.min(levels - 1, Math.max(0, Number(s.active) || 0)),
-        lod: s.lod === 2 ? 2 : 1,
-        rate: Number.isInteger(s.rate) && s.rate >= 0 && s.rate <= 3 ? s.rate : 3,
-        debounce: Math.min(30, Math.max(1, Number(s.debounce) || 10)),
-        sleep: Number.isInteger(s.sleep) && s.sleep >= 1 && s.sleep <= 255 ? s.sleep : 255,
-        slots: Array.isArray(s.slots) && s.slots.length === 9 ? s.slots : DEFAULT_STATE.slots.slice(),
-      };
+      state = normalizeState(s);
+      if (Array.isArray(s.presets)) {
+        customPresets = s.presets.filter((p) => p && typeof p.name === "string" && p.state).slice(0, 16).map((p) => ({
+          id: typeof p.id === "string" ? p.id : "p-" + Math.random().toString(36).slice(2, 9),
+          name: p.name.slice(0, 24),
+          state: normalizeState(p.state),
+        }));
+        savePresets();
+      }
+      openCombo.clear();
       saveState();
       renderAll();
       await send(dpiPacket(state), "DPI");
@@ -1495,6 +2140,7 @@
   });
   $("#resetCfg").addEventListener("click", async () => {
     state = structuredClone(DEFAULT_STATE);
+    openCombo.clear();
     saveState();
     renderAll();
     if (device) {
@@ -1504,6 +2150,27 @@
     toast("已恢复默认");
   });
 
+  function saveCurrentPreset() {
+    const input = $("#presetName");
+    const name = (input.value || "").trim().slice(0, 24);
+    if (!name) { toast("先给预设起个名字"); input.focus(); return; }
+    const snap = structuredClone(state);
+    const exist = customPresets.find((p) => p.name === name);
+    if (exist) {
+      exist.state = snap;
+      toast(`已更新预设：${name}`);
+    } else {
+      if (customPresets.length >= 16) { toast("预设最多 16 个，先删掉不用的"); return; }
+      customPresets.push({ id: "p-" + Date.now().toString(36), name, state: snap });
+      toast(`已保存预设：${name}`);
+    }
+    savePresets();
+    input.value = "";
+    renderPresets();
+  }
+  $("#savePreset").addEventListener("click", saveCurrentPreset);
+  $("#presetName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveCurrentPreset(); } });
+
   function renderAll() {
     renderSlots();
     renderDpiReadout();
@@ -1512,7 +2179,9 @@
     renderRate();
     renderDebounce();
     renderSleep();
+    renderFlags();
     renderButtons();
+    renderPresets();
     renderBattery();
   }
 
@@ -1523,14 +2192,20 @@
   }
 
   async function boot() {
-    applyTheme(theme(), false);
+    applyTheme(themePref(), false);
+    renderChangelog();
     renderAll();
-    const hash = (location.hash || "").replace("#", "");
-    if (hash) activateTab(hash);
     tick();
     setInterval(tick, 1000);
 
     if (!hidSupported()) {
+      const lbtn = $("#landingConnectBtn");
+      if (lbtn) lbtn.disabled = true;
+      const hint = $("#landingHint");
+      if (hint) {
+        hint.textContent = "当前浏览器不支持 WebHID，请用桌面版 Chrome / Edge 89+";
+        hint.classList.add("bad");
+      }
       $("#chipText").textContent = "浏览器不支持 WebHID";
       $("#connectBtn").disabled = true;
       setSync("bad", "需要 Chrome / Edge");

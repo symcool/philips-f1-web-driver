@@ -53,6 +53,10 @@ const DEFAULTS = {
   rate: 3,       // 0=125 1=250 2=500 3=1000 Hz
   debounce: 10,  // 1–30 ms
   sleep: 255,    // 自动休眠分钟数，255 = 不自动
+  angleSnap: true,
+  ripple: false,
+  motionSync: false,
+  flagsRaw: 0x01,
   slots: [null, "left", "right", "middle", "back", "forward", "dpiCycle", "scrollUp", "scrollDown"],
 };
 
@@ -69,7 +73,13 @@ function dpiPacket(s) {
     p.writeUInt16LE(v & 0xffff, 13 + i * 2);
   }
   p[49] = s.lod;
-  p[50] = 0x01;
+  // 功能位：bit0 直线修正 / bit4 波纹控制 / bit5 MotionSync，保留未知位
+  const known = 0x01 | 0x10 | 0x20;
+  let flags = (Number.isInteger(s.flagsRaw) ? s.flagsRaw : 0x01) & ~known;
+  if (s.angleSnap) flags |= 0x01;
+  if (s.ripple) flags |= 0x10;
+  if (s.motionSync) flags |= 0x20;
+  p[50] = flags & 0xff;
   p[51] = Math.min(30, Math.max(1, Number(s.debounce) || 10));
   p[52] = (Number.isInteger(s.sleep) ? s.sleep : 255) & 0xff;
   p[53] = 0xff;
@@ -143,4 +153,6 @@ function exchange(dev, packet) {
   dev.close();
   console.log("完成。DPI:", state.dpi.join(" / "), "| 启用", state.levels, "档 | 当前第", state.active + 1, "档 | LOD", state.lod, "mm");
   console.log("去抖:", state.debounce, "ms | 休眠:", state.sleep === 255 ? "不自动" : state.sleep + " 分钟", "| 回报率档位:", state.rate);
+  console.log("功能位: 0x" + dpiPacket(state)[50].toString(16).padStart(2, "0").toUpperCase(),
+    "| 直线修正:", state.angleSnap ? "开" : "关", "| 波纹:", state.ripple ? "开" : "关", "| MotionSync:", state.motionSync ? "开" : "关");
 })().catch((e) => { console.error("失败:", e.message); process.exit(1); });

@@ -4,12 +4,12 @@
 
 **Philips F1（Evnia SPK9418）· 一个 94 KB 的 HTML，替掉 144 MB 的官方套件**
 
-[![License](https://img.shields.io/badge/license-MIT-5d8c00)](LICENSE)
-[![Chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge-89%2B-1a73e8)](https://caniuse.com/webhid)
-[![Install](https://img.shields.io/badge/install-none-5d8c00)](#快速开始)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+[![Chrome / Edge 89+](https://img.shields.io/badge/Chrome%20%2F%20Edge-89%2B-1a73e8)](https://caniuse.com/webhid)
+[![Visitors](https://api.visitorbadge.io/api/visitors?path=plumwolf.github.io%2Fphilips-f1-web-driver&label=visitors&countColor=%235d8c00)](https://plumwolf.github.io/philips-f1-web-driver/)
 [![Firmware](https://img.shields.io/badge/tested%20on-V214-8a8f98)](#限制与注意)
 
-<img src="docs/img/dpi.png" width="880" alt="灵敏度页面">
+<img src="docs/img/presets.png" width="880" alt="预设页面">
 
 </div>
 
@@ -163,4 +163,6 @@ Releases 里的离线包只包含一个 `index.html`。
 
 ## License
 
-[MIT](LICENSE) · 非官方工具，与飞利浦 / Evnia 无关。协议是从官方驱动与本机设备的实际 HID 报文中逆出来的。
+[MITNC-1.1](LICENSE)（MIT + No Capture，source-available）· 非官方工具，与飞利浦 / Evnia 无关。协议是从官方驱动与本机设备的实际 HID 报文中逆出来的。
+
+商用、修改、分发与转售均允许；限制条款仅针对符合 [MITNC](https://github.com/the-shop/mitnc) 定义的特定 AI 实验室，详见 [LICENSE](LICENSE)。v1.2.0 及之前发布的版本仍按当时的 MIT 许可。

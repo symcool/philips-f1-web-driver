@@ -115,7 +115,16 @@
     -webkit-font-smoothing:antialiased;
     letter-spacing:.01em;
   }
+  a{color:var(--accent);text-decoration:none;background-image:linear-gradient(currentColor,currentColor);background-size:0% 1px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .24s cubic-bezier(.2,.7,.2,1)}
+  a:hover{background-size:100% 1px}
   .app{min-height:100%;display:flex;flex-direction:column}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes popIn{0%{transform:scale(.86);opacity:.4}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+  @keyframes knobPop{0%{transform:scale(.82)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+  @keyframes appliedFlash{0%{box-shadow:0 0 0 0 var(--accent-glow)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  @keyframes boltPulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 
   /* ---------- header ---------- */
   header{
@@ -165,16 +174,18 @@
   .batt-big .pct{font-family:var(--mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1}
   .batt-big .batt-state{font-size:11px;color:var(--dim2);line-height:1.2;white-space:nowrap}
   .batt-big .bolt{width:12px;height:12px;fill:var(--accent);display:none;flex:0 0 auto}
-  .batt-big.charging .bolt{display:block}
+  .batt-big.charging .bolt{display:block;animation:boltPulse 1.6s ease-in-out infinite}
 
   .icon-btn{
     width:34px;height:34px;flex:0 0 auto;border-radius:10px;
     display:grid;place-items:center;cursor:pointer;
     background:var(--card);border:1px solid var(--line);color:var(--dim);
-    transition:.18s;font-family:inherit;
+    transition:.2s cubic-bezier(.2,.7,.2,1);font-family:inherit;
   }
-  .icon-btn:hover{background:var(--card-hi);color:var(--text)}
-  .icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
+  .icon-btn:hover{background:var(--card-hi);color:var(--text);transform:translateY(-1px)}
+  .icon-btn:active{transform:scale(.93)}
+  .icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+  .icon-btn:hover svg{transform:rotate(-12deg) scale(1.06)}
   html[data-theme-mode="auto"] .i-sun, html[data-theme-mode="auto"] .i-moon{display:none}
   html[data-theme-mode="light"] .i-auto, html[data-theme-mode="light"] .i-moon{display:none}
   html[data-theme-mode="dark"] .i-auto, html[data-theme-mode="dark"] .i-sun{display:none}
@@ -182,16 +193,17 @@
   .btn{
     border:1px solid var(--line);background:var(--card);color:var(--text);
     padding:8px 16px;border-radius:10px;font-size:12.5px;font-weight:550;
-    cursor:pointer;transition:.18s;font-family:inherit;white-space:nowrap;
+    cursor:pointer;transition:transform .2s cubic-bezier(.2,.7,.2,1),background .18s,border-color .18s,box-shadow .2s,color .18s;font-family:inherit;white-space:nowrap;
   }
-  .btn:hover{background:var(--card-hi);border-color:var(--line)}
-  .btn:active{transform:translateY(1px)}
+  .btn:hover{background:var(--card-hi);border-color:var(--line);transform:translateY(-1px);box-shadow:0 4px 14px var(--dot-glow)}
+  .btn:active{transform:translateY(0) scale(.97);box-shadow:none}
   .btn.primary{
     background:var(--accent);border-color:var(--accent);color:var(--accent-ink);
   }
-  .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
-  .btn:disabled{opacity:.42;cursor:not-allowed}
+  .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);box-shadow:0 6px 20px var(--accent-glow)}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
   .btn.ghost{background:transparent}
+  .btn.danger:hover{color:var(--danger);border-color:var(--danger)}
 
   /* ---------- layout ---------- */
   .shell{
@@ -203,19 +215,24 @@
     padding:26px 0 0;display:flex;flex-direction:column;gap:3px;
   }
   .nav-item{
+    position:relative;overflow:hidden;
     display:flex;align-items:center;gap:11px;
     padding:9px 12px;border-radius:10px;cursor:pointer;
     color:var(--dim);font-size:13px;font-weight:500;
-    border:1px solid transparent;transition:.16s;user-select:none;
+    border:1px solid transparent;transition:.2s cubic-bezier(.2,.7,.2,1);user-select:none;
   }
-  .nav-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;opacity:.85}
-  .nav-item:hover{color:var(--text);background:var(--card)}
+  .nav-item::before{content:"";position:absolute;left:0;top:50%;width:3px;height:0;border-radius:0 3px 3px 0;background:var(--accent);transform:translateY(-50%);transition:height .22s cubic-bezier(.34,1.56,.64,1)}
+  .nav-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;opacity:.85;transition:transform .22s cubic-bezier(.34,1.56,.64,1),stroke .18s,opacity .18s}
+  .nav-item:hover{color:var(--text);background:var(--card);transform:translateX(2px)}
+  .nav-item:hover svg{transform:scale(1.08)}
+  .nav-item:active{transform:translateX(2px) scale(.98)}
   .nav-item.active{color:var(--text);background:var(--card);border-color:var(--line)}
+  .nav-item.active::before{height:18px}
   .nav-item.active svg{stroke:var(--accent);opacity:1}
 
   main{padding:26px 0 0 26px;min-width:0}
   .panel{display:none}
-  .panel.active{display:block}
+  .panel.active{display:block;animation:fadeUp .3s cubic-bezier(.2,.7,.2,1)}
 
   .page-head{margin-bottom:22px}
   .page-head h2{font-size:19px;font-weight:600;letter-spacing:.01em}
@@ -378,22 +395,24 @@
 
   .toast{
     position:fixed;left:50%;bottom:56px;transform:translate(-50%,14px);
+    display:flex;align-items:center;gap:9px;
     background:var(--toast-bg);border:1px solid var(--line);border-radius:11px;
     padding:10px 18px;font-size:12.5px;color:var(--text);
     box-shadow:var(--toast-shadow);opacity:0;pointer-events:none;
-    transition:.22s;z-index:40;
+    transition:opacity .22s ease,transform .3s cubic-bezier(.34,1.4,.64,1);z-index:40;
   }
-  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--dot-glow);flex:0 0 auto}
+  .toast.show{opacity:1;transform:translate(-50%,0);animation:toastIn .3s cubic-bezier(.34,1.4,.64,1)}
 
   /* ---------- landing ---------- */
   .main-view{display:none;flex:1;min-height:100%;flex-direction:column}
   .app[data-view="app"] .main-view{display:flex}
   .app[data-view="app"] .landing{display:none}
   .landing{flex:1;display:flex;flex-direction:column;max-width:1180px;width:100%;margin:0 auto;padding:20px 28px 24px}
-  .landing-top{display:flex;align-items:center;gap:14px}
+  .landing-top{display:flex;align-items:center;gap:14px;animation:fadeIn .4s ease both}
   .landing-top .icon-btn{margin-left:auto}
   .landing-main{flex:1;display:flex;align-items:center;justify-content:center;padding:22px 0 42px}
-  .landing-card{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 34px 24px;box-shadow:var(--inset)}
+  .landing-card{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px 34px 24px;box-shadow:var(--inset);animation:fadeUp .5s cubic-bezier(.2,.7,.2,1) both}
   .landing-kicker{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.18em;color:var(--accent)}
   .landing-card h2{font-size:30px;line-height:1.2;letter-spacing:-.02em;font-weight:650;margin:12px 0 10px}
   .landing-lead{font-size:13px;line-height:1.8;color:var(--dim)}
@@ -409,6 +428,7 @@
   details.changelog summary svg{margin-left:auto;width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;transition:transform .18s}
   details.changelog[open] summary svg{transform:rotate(180deg)}
   .changelog-body{padding:2px 14px 12px;border-top:1px solid var(--line-soft);max-height:280px;overflow:auto}
+  details.changelog[open] .changelog-body{animation:fadeUp .24s ease}
   .cl-item{padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:12px;line-height:1.65;color:var(--dim)}
   .cl-item:last-child{border-bottom:0}
   .cl-item h4{display:flex;align-items:baseline;gap:8px;font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
@@ -432,13 +452,21 @@
   /* ---------- switch / combo / presets ---------- */
   .switch{
     position:relative;width:44px;height:24px;border-radius:999px;cursor:pointer;
-    background:var(--seg-bg);border:1px solid var(--line);transition:.18s;padding:0;flex:0 0 auto;
+    background:var(--seg-bg);border:1px solid var(--line);transition:background .2s,border-color .2s,box-shadow .2s;padding:0;flex:0 0 auto;
   }
-  .switch i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:.18s}
-  .switch[aria-checked="true"]{background:var(--accent-soft);border-color:var(--accent-line)}
+  .switch i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:left .24s cubic-bezier(.34,1.56,.64,1),background .18s,transform .16s}
+  .switch:hover{border-color:var(--dim2)}
+  .switch[aria-checked="true"]{background:var(--accent-soft);border-color:var(--accent-line);box-shadow:0 0 0 3px var(--dot-glow)}
   .switch[aria-checked="true"] i{left:22px;background:var(--accent)}
+  .switch:active i{transform:scale(.9)}
+  .switch.bump i{animation:knobPop .28s ease}
   .switch:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
   .note{font-size:11.5px;line-height:1.7;color:var(--dim2);margin-top:12px}
+  .exp-tag{
+    display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;
+    font-style:normal;font-size:10px;font-weight:600;letter-spacing:.05em;
+    color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);vertical-align:1px;
+  }
 
   .brow{row-gap:8px}
   .combo-editor{grid-column:2 / -1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 0}
@@ -457,30 +485,29 @@
   .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .mode-card{
     position:relative;display:flex;flex-direction:column;gap:8px;
-    padding:18px 18px 16px;border-radius:14px;border:1px solid var(--line);background:var(--tile);transition:.16s;
+    padding:18px 18px 16px;border-radius:14px;border:1px solid var(--line);background:var(--tile);
+    transition:transform .22s cubic-bezier(.2,.7,.2,1),border-color .18s,background .2s,box-shadow .22s;
   }
-  .mode-card.active{border-color:var(--accent-line);background:var(--accent-soft)}
+  .mode-card:hover{transform:translateY(-2px);border-color:var(--dim2);box-shadow:0 10px 24px var(--dot-glow)}
+  .mode-card:active{transform:translateY(-1px) scale(.995)}
+  .mode-card.active{border-color:var(--accent-line);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
+  .mode-card.applied{animation:appliedFlash .8s ease}
   .mode-card h4{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
-  .mode-card h4 em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--accent);border:1px solid var(--accent-line);border-radius:999px;padding:2px 8px}
+  .mode-card h4 em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--accent);border:1px solid var(--accent-line);border-radius:999px;padding:2px 8px;animation:popIn .24s ease}
   .mode-card p{font-size:12px;line-height:1.65;color:var(--dim)}
   .mode-chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
-  .mode-chips span{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:6px;background:var(--seg-bg);border:1px solid var(--line-soft);color:var(--dim)}
-  .mode-card .btn{align-self:flex-start;margin-top:auto}
-  .preset-save{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+  .mode-chips span{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:6px;background:var(--seg-bg);border:1px solid var(--line-soft);color:var(--dim);transition:.16s}
+  .mode-card:hover .mode-chips span{border-color:var(--line)}
+  .card-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+  .preset-card .mode-chips{margin-bottom:10px}
+  .preset-save{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
   .text-input{
     flex:1 1 220px;min-width:0;background:var(--input-bg);color:var(--text);
     border:1px solid var(--line);border-radius:9px;padding:8px 11px;
-    font-family:inherit;font-size:12.5px;outline:none;transition:.16s;
+    font-family:inherit;font-size:12.5px;outline:none;transition:border-color .18s,box-shadow .18s;
   }
-  .text-input:focus{border-color:var(--accent-line)}
-  .preset-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
-  .preset-row:last-child{border-bottom:0}
-  .preset-row .info{min-width:0;flex:1}
-  .preset-row .info b{display:block;font-size:12.5px;font-weight:550;margin-bottom:3px}
-  .preset-row .info span{display:block;font-size:11px;color:var(--dim2);font-family:var(--mono);line-height:1.5}
-  .preset-row .acts{display:flex;gap:7px;flex:0 0 auto}
-  .preset-row .acts .btn{padding:6px 12px;font-size:11.5px}
-  .empty-tip{font-size:12px;color:var(--dim2);padding:4px 0}
+  .text-input:focus{border-color:var(--accent-line);box-shadow:0 0 0 3px var(--dot-glow)}
+  .empty-tip{grid-column:1/-1;font-size:12px;color:var(--dim2);padding:4px 0}
 
   @media (max-width:820px){
     .shell{grid-template-columns:1fr;padding:0 18px 88px}
@@ -515,6 +542,9 @@
   @media (max-width:400px){
     .nav-item{padding:8px;gap:7px;font-size:12px}
     .nav-item svg{width:14px;height:14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
   }
 </style>
 <script>
@@ -556,12 +586,12 @@
       <div class="landing-card">
         <div class="landing-kicker">WEBHID · NO INSTALL</div>
         <h2>把驱动收进一个网页。</h2>
-        <p class="landing-lead">飞利浦 F1（Evnia SPK9418）的网页驱动。插上线或 2.4G 接收器，连接后即可调 DPI、回报率、按键、传感器开关与配置预设。</p>
+        <p class="landing-lead">飞利浦 F1（Evnia SPK9418）网页驱动，连接即用。</p>
         <button class="btn primary landing-connect" id="landingConnectBtn" type="button">连接鼠标</button>
-        <div class="landing-hint" id="landingHint">需要桌面版 Chrome / Edge 89+，首次连接会弹出设备授权</div>
+        <div class="landing-hint" id="landingHint">Chrome / Edge 89+ · 首次连接需授权</div>
         <div class="landing-meta">
-          <span>驱动版本 <b id="verLanding">v1.3.0</b></span>
-          <span>纯前端 · 配置写入鼠标板载</span>
+          <span>驱动版本 <b id="verLanding">v1.3.1</b></span>
+          <span>配置写入鼠标板载</span>
         </div>
         <details class="changelog" id="changelog">
           <summary>
@@ -573,7 +603,7 @@
       </div>
     </div>
 
-    <div class="landing-foot">非官方工具，与飞利浦 / Evnia 无关 · 配置写入鼠标，本页另存一份副本</div>
+    <div class="landing-foot">非官方工具 · 配置写入鼠标，本页仅存副本</div>
   </section>
 
   <!-- ============ MAIN APP ============ -->
@@ -599,9 +629,9 @@
 
   <div class="shell">
     <nav>
-      <div class="nav-item active" data-tab="dpi">
-        <svg viewBox="0 0 24 24"><path d="M4 18V9m5 9V5m5 13v-7m5 7V8"/></svg>
-        <span>灵敏度</span>
+      <div class="nav-item active" data-tab="presets">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        <span>预设</span>
       </div>
       <div class="nav-item" data-tab="perf">
         <svg viewBox="0 0 24 24"><path d="M12 20a8 8 0 1 0-8-8"/><path d="M12 12l4.5-4.5"/><circle cx="12" cy="12" r="1.4"/></svg>
@@ -611,9 +641,9 @@
         <svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="11" rx="3.5"/><path d="M9 10v4m6-4v4"/></svg>
         <span>按键</span>
       </div>
-      <div class="nav-item" data-tab="presets">
-        <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-        <span>预设</span>
+      <div class="nav-item" data-tab="dpi">
+        <svg viewBox="0 0 24 24"><path d="M4 18V9m5 9V5m5 13v-7m5 7V8"/></svg>
+        <span>灵敏度</span>
       </div>
       <div class="nav-item" data-tab="about">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 8.2v.1"/></svg>
@@ -640,11 +670,181 @@
         <div class="ds-sync" id="stripSync">待命</div>
       </div>
 
+      <!-- ============ PRESETS ============ -->
+      <section class="panel active" id="panel-presets">
+        <div class="page-head">
+          <h2>预设</h2>
+          <p>一键切换或保存整套配置。</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>预设</h3><span>保留 DPI 与按键</span></div>
+          <div class="mode-grid" id="modeGrid"></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>自定义预设</h3><span>整套配置快照</span></div>
+          <div class="preset-save">
+            <input class="text-input" id="presetName" maxlength="24" placeholder="预设名称，如：桌面 / 某游戏" aria-label="预设名称" />
+            <button class="btn primary" id="savePreset" type="button">保存当前配置</button>
+          </div>
+          <div class="mode-grid" id="presetList"></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="hint">
+            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
+            <div>板载仅 1 组配置，多套请用自定义预设；导出 JSON 会一并带上。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PERF ============ -->
+      <section class="panel" id="panel-perf">
+        <div class="page-head">
+          <h2>性能</h2>
+          <p>回报率、去抖与传感器开关。</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head">
+            <h3>指针与按键</h3>
+            <button class="btn ghost" id="readCfg" style="margin-left:auto;padding:6px 12px;font-size:11.5px">从鼠标读取</button>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>静默高度 LOD</b>
+              <span>停止追踪的抬升高度，甩枪建议 1 mm。</span>
+            </div>
+            <div class="ctl">
+              <div class="seg" id="lodSeg">
+                <button data-lod="1">1 mm</button>
+                <button data-lod="2">2 mm</button>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>回报率</b>
+              <span>每秒上报次数，越低越省电。</span>
+            </div>
+            <div class="ctl">
+              <div class="seg" id="rateSeg">
+                <button data-rate="0">125</button>
+                <button data-rate="1">250</button>
+                <button data-rate="2">500</button>
+                <button data-rate="3">1000</button>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>按键去抖</b>
+              <span>按下确认窗口，越小越跟手（出厂 10 ms）。</span>
+            </div>
+            <div class="ctl sliderctl">
+              <input type="range" id="debRange" min="1" max="30" step="1" value="10" aria-label="按键去抖毫秒数" />
+              <span class="val" id="debVal">10 ms</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>自动休眠</b>
+              <span>静置后自动休眠，移动即醒。</span>
+            </div>
+            <div class="ctl">
+              <select id="sleepSel" class="miniSelect" aria-label="自动休眠时间">
+                <option value="1">1 分钟</option>
+                <option value="2">2 分钟</option>
+                <option value="5">5 分钟</option>
+                <option value="10">10 分钟</option>
+                <option value="15">15 分钟</option>
+                <option value="30">30 分钟</option>
+                <option value="60">60 分钟</option>
+                <option value="255">不自动休眠</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>传感器功能 <em class="exp-tag">实验性</em></h3><span id="flagRaw">功能位 0x01</span></div>
+          <div class="row">
+            <div class="txt">
+              <b>直线修正</b>
+              <span>把接近水平/垂直的移动吸附成直线，FPS 建议关。</span>
+            </div>
+            <div class="ctl">
+              <button class="switch" type="button" role="switch" data-flag="angleSnap" aria-checked="true" aria-label="直线修正"><i></i></button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>波纹控制</b>
+              <span>平滑高速移动，抑制抖动，可能略增延迟。</span>
+            </div>
+            <div class="ctl">
+              <button class="switch" type="button" role="switch" data-flag="ripple" aria-checked="false" aria-label="波纹控制"><i></i></button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="txt">
+              <b>MotionSync</b>
+              <span>采样与回报率对齐，轨迹更均匀，略增耗电。</span>
+            </div>
+            <div class="ctl">
+              <button class="switch" type="button" role="switch" data-flag="motionSync" aria-checked="false" aria-label="MotionSync"><i></i></button>
+            </div>
+          </div>
+          <div class="note">实验性功能：功能位可写入并原样读回，实际手感以使用为准。出厂仅开启直线修正。</div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="hint">
+            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
+            <div>回报率仅在 2.4G 下生效，有线固定 1000 Hz。</div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>硬件</h3><span>固件 V214</span></div>
+          <div class="kv">
+            <dt>传感器</dt><dd>PixArt PAW3311</dd>
+            <dt>主控</dt><dd>富芮坤 FR800x（Cortex-M3）*</dd>
+            <dt>最高 DPI</dt><dd>12 000</dd>
+            <dt>最大速度</dt><dd>300 IPS</dd>
+            <dt>最大加速度</dt><dd>35 G</dd>
+            <dt>回报率</dt><dd>125–1000 Hz（2.4G）</dd>
+          </div>
+          <div class="hint" style="margin-top:14px">
+            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
+            <div>* 主控由固件字符串确认到富芮坤 FR800x 系列，具体后缀未拆机验证。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BUTTONS ============ -->
+      <section class="panel" id="panel-buttons">
+        <div class="page-head">
+          <h2>按键</h2>
+          <p>映射到鼠标、键盘、组合键或多媒体。</p>
+        </div>
+        <div class="card card-pad">
+          <div id="btnList"></div>
+        </div>
+        <div class="card card-pad">
+          <div class="hint warn">
+            <svg viewBox="0 0 24 24"><path d="M12 6.5 4.5 19h15L12 6.5Z"/><path d="M12 11v3.5M12 16.8v.1"/></svg>
+            <div>改掉左键后将无法用鼠标点回，请留好键盘。</div>
+          </div>
+        </div>
+      </section>
+
       <!-- ============ DPI ============ -->
-      <section class="panel active" id="panel-dpi">
+      <section class="panel" id="panel-dpi">
         <div class="page-head">
           <h2>灵敏度</h2>
-          <p>五档 DPI，每档 50–12000，步进 50。DPI 键只在启用的档位之间循环。</p>
+          <p>五档 DPI，50–12000，步进 50。</p>
         </div>
 
         <div class="card card-pad">
@@ -669,177 +869,7 @@
         <div class="card card-pad">
           <div class="hint">
             <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
-            <div>点数字可精确输入，拖滑条实时写入；点已启用的行把该档设为当前档位。</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ PERF ============ -->
-      <section class="panel" id="panel-perf">
-        <div class="page-head">
-          <h2>性能</h2>
-          <p>追踪、回报与休眠。</p>
-        </div>
-
-        <div class="card card-pad">
-          <div class="card-head">
-            <h3>指针与按键</h3>
-            <button class="btn ghost" id="readCfg" style="margin-left:auto;padding:6px 12px;font-size:11.5px">从鼠标读取</button>
-          </div>
-          <div class="row">
-            <div class="txt">
-              <b>静默高度 LOD</b>
-              <span>抬离桌面多高停止追踪。越低越适合大幅甩枪。</span>
-            </div>
-            <div class="ctl">
-              <div class="seg" id="lodSeg">
-                <button data-lod="1">1 mm</button>
-                <button data-lod="2">2 mm</button>
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="txt">
-              <b>回报率</b>
-              <span>每秒上报次数。越低越省电，办公 125–250 Hz 足够。</span>
-            </div>
-            <div class="ctl">
-              <div class="seg" id="rateSeg">
-                <button data-rate="0">125</button>
-                <button data-rate="1">250</button>
-                <button data-rate="2">500</button>
-                <button data-rate="3">1000</button>
-              </div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="txt">
-              <b>按键去抖</b>
-              <span>按下与松开的确认窗口，越小越跟手。10 ms 为出厂值。</span>
-            </div>
-            <div class="ctl sliderctl">
-              <input type="range" id="debRange" min="1" max="30" step="1" value="10" aria-label="按键去抖毫秒数" />
-              <span class="val" id="debVal">10 ms</span>
-            </div>
-          </div>
-          <div class="row">
-            <div class="txt">
-              <b>自动休眠</b>
-              <span>静置多久进入休眠，移动鼠标即可唤醒。</span>
-            </div>
-            <div class="ctl">
-              <select id="sleepSel" class="miniSelect" aria-label="自动休眠时间">
-                <option value="1">1 分钟</option>
-                <option value="2">2 分钟</option>
-                <option value="5">5 分钟</option>
-                <option value="10">10 分钟</option>
-                <option value="15">15 分钟</option>
-                <option value="30">30 分钟</option>
-                <option value="60">60 分钟</option>
-                <option value="255">不自动休眠</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="card card-pad">
-          <div class="card-head"><h3>传感器功能</h3><span id="flagRaw">功能位 0x01</span></div>
-          <div class="row">
-            <div class="txt">
-              <b>直线修正</b>
-              <span>把接近水平或垂直的移动吸附成直线。画图、办公更稳；FPS 通常关闭。</span>
-            </div>
-            <div class="ctl">
-              <button class="switch" type="button" role="switch" data-flag="angleSnap" aria-checked="true" aria-label="直线修正"><i></i></button>
-            </div>
-          </div>
-          <div class="row">
-            <div class="txt">
-              <b>波纹控制</b>
-              <span>传感器对高速移动做平滑处理，抑制光标抖动；可能略微增加延迟。</span>
-            </div>
-            <div class="ctl">
-              <button class="switch" type="button" role="switch" data-flag="ripple" aria-checked="false" aria-label="波纹控制"><i></i></button>
-            </div>
-          </div>
-          <div class="row">
-            <div class="txt">
-              <b>MotionSync</b>
-              <span>让传感器采样与回报率对齐，移动轨迹更均匀；高回报率下更耗电。</span>
-            </div>
-            <div class="ctl">
-              <button class="switch" type="button" role="switch" data-flag="motionSync" aria-checked="false" aria-label="MotionSync"><i></i></button>
-            </div>
-          </div>
-          <div class="note">三项对应配置页偏移 50 的功能位（bit0 / bit4 / bit5）。已实测可写入并原样读回；具体手感差异以实际使用为准，出厂默认仅开启直线修正。</div>
-        </div>
-
-        <div class="card card-pad">
-          <div class="hint">
-            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
-            <div>回报率在 2.4G 连接下生效；有线模式由 USB 端点固定为 1 ms。</div>
-          </div>
-        </div>
-
-        <div class="card card-pad">
-          <div class="card-head"><h3>硬件</h3><span>固件 V214</span></div>
-          <div class="kv">
-            <dt>传感器</dt><dd>PixArt PAW3311</dd>
-            <dt>主控</dt><dd>富芮坤 FR800x（Cortex-M3）*</dd>
-            <dt>最高 DPI</dt><dd>12 000</dd>
-            <dt>最大速度</dt><dd>300 IPS</dd>
-            <dt>最大加速度</dt><dd>35 G</dd>
-            <dt>回报率</dt><dd>125–1000 Hz（2.4G）</dd>
-          </div>
-          <div class="hint" style="margin-top:14px">
-            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
-            <div>* 主控由固件内 <b>Freqchip</b> / <b>FR8000</b> / <b>Fr-BLE-1.0</b> 字符串确认到系列（富芮坤 FR800x），具体后缀（FR8008A / G / GP…）未拆机验证。</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ BUTTONS ============ -->
-      <section class="panel" id="panel-buttons">
-        <div class="page-head">
-          <h2>按键</h2>
-          <p>把物理按键映射到鼠标、键盘、组合键或多媒体功能。键码取自设备固件，写入即生效；宏录制未开放。</p>
-        </div>
-        <div class="card card-pad">
-          <div id="btnList"></div>
-        </div>
-        <div class="card card-pad">
-          <div class="hint warn">
-            <svg viewBox="0 0 24 24"><path d="M12 6.5 4.5 19h15L12 6.5Z"/><path d="M12 11v3.5M12 16.8v.1"/></svg>
-            <div>把「左键」改成其它功能后，将无法用鼠标点击恢复。请确保手边有键盘，或提前把功能设回左键。</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ PRESETS ============ -->
-      <section class="panel" id="panel-presets">
-        <div class="page-head">
-          <h2>预设</h2>
-          <p>一键切换常用模式，或把当前整套配置存成命名预设。预设只保存在本机浏览器，应用时写入鼠标。</p>
-        </div>
-
-        <div class="card card-pad">
-          <div class="card-head"><h3>模式</h3><span>只改性能相关项，保留 DPI 与按键</span></div>
-          <div class="mode-grid" id="modeGrid"></div>
-        </div>
-
-        <div class="card card-pad">
-          <div class="card-head"><h3>自定义预设</h3><span>保存整套配置快照</span></div>
-          <div class="preset-save">
-            <input class="text-input" id="presetName" maxlength="24" placeholder="给当前配置起个名字，例如：桌面 / 某游戏" aria-label="预设名称" />
-            <button class="btn" id="savePreset" type="button">保存当前配置</button>
-          </div>
-          <div id="presetList"></div>
-        </div>
-
-        <div class="card card-pad">
-          <div class="hint">
-            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
-            <div>飞利浦 F1 板载只有 1 组配置（当前设置已直接写入鼠标）。多套配置用这里的「自定义预设」替代，相当于官方驱动的软件配置档；导出 JSON 时会一并带上。</div>
+            <div>点数字精确输入，点行切换当前档位。</div>
           </div>
         </div>
       </section>
@@ -848,39 +878,39 @@
       <section class="panel" id="panel-about">
         <div class="page-head">
           <h2>说明</h2>
-          <p>一个没有安装包、没有后台进程、没有登录的鼠标驱动。</p>
+          <p>无安装包、无后台、无登录的鼠标驱动。</p>
         </div>
 
         <div class="card card-pad">
           <div class="card-head"><h3>为什么是网页</h3></div>
-          <p style="font-size:12.5px;line-height:1.85;color:var(--dim)">
-            官方驱动是一个 144 MB 的 Electron 外壳加一个 .NET 本地服务。而这只鼠标的全部可调参数，
-            本质上就是几十条 64 字节的 HID 报文。浏览器自带的 WebHID 就能直接发这些报文，
-            所以整个驱动可以是一个 HTML 文件。
+          <p style="font-size:12.5px;line-height:1.8;color:var(--dim)">
+            官方驱动是 144 MB 的 Electron 外壳加 .NET 本地服务；这只鼠标的可调参数本质上是几十条 64 字节 HID 报文，
+            浏览器 WebHID 直接发，所以驱动可以是一个 HTML。
           </p>
         </div>
 
         <div class="card card-pad">
           <div class="card-head"><h3>已知限制</h3></div>
           <div class="kv">
-            <dt>读回设备状态</dt><dd>支持：<b style="font-family:var(--mono);font-weight:500">55 0E A5 0B</b> 读页，连接后自动同步一次</dd>
-            <dt>电量</dt><dd>显示在主内容区顶部的设备状态条，2.4G 下显示百分比与充电状态</dd>
-            <dt>回报率</dt><dd>2.4G 下可选 125–1000 Hz；有线固定 1 ms</dd>
-            <dt>休眠</dt><dd>休眠延时在性能页可调，移动即可唤醒</dd>
-            <dt>蓝牙</dt><dd>蓝牙通道不暴露配置接口，浏览器枚举不到 —— 改配置请插线或用 2.4G 接收器</dd>
-            <dt>RGB 灯效</dt><dd>该型号无灯效控制（驱动内 SupEffect=false）</dd>
-            <dt>宏 / 配置档</dt><dd>宏走独立存储区，尚未接入；板载只有 1 组配置（已生效），多套配置用「预设」页的软件预设替代</dd>
-            <dt>浏览器</dt><dd>Chrome / Edge 89+，需 HTTPS 或 localhost</dd>
+            <dt>读回状态</dt><dd>支持 <b style="font-family:var(--mono);font-weight:500">55 0E A5 0B</b>，连接后自动同步</dd>
+            <dt>电量</dt><dd>顶部状态条显示，2.4G 下有效</dd>
+            <dt>回报率</dt><dd>2.4G 可选 125–1000 Hz；有线固定 1000 Hz</dd>
+            <dt>休眠</dt><dd>性能页可调，移动即醒</dd>
+            <dt>蓝牙</dt><dd>无配置接口，请插线或用 2.4G 接收器</dd>
+            <dt>传感器功能</dt><dd>实验性：功能位可写可读，实际手感以使用为准</dd>
+            <dt>灯效 / 宏</dt><dd>无灯效；宏尚未接入</dd>
+            <dt>配置档</dt><dd>板载 1 组；多套请用「预设」页</dd>
+            <dt>浏览器</dt><dd>Chrome / Edge 89+，HTTPS 或 localhost</dd>
           </div>
         </div>
 
         <div class="card card-pad">
           <div class="card-head"><h3>在别的电脑上用</h3></div>
           <div class="kv">
-            <dt>在线版</dt><dd>把目录发布到静态托管（GitHub Pages 等），打开 HTTPS 网址即用</dd>
-            <dt>便携包</dt><dd>解压后双击 start.bat —— 没有 Node / Python 也能跑，用系统自带 PowerShell 起服务</dd>
-            <dt>手动</dt><dd>node serve.js 或 python -m http.server 8765，再访问 127.0.0.1:8765</dd>
-            <dt>为什么</dt><dd>WebHID 只在 HTTPS 或 localhost 下可用，file:// 不算安全上下文</dd>
+            <dt>在线版</dt><dd>发布到 GitHub Pages 等 HTTPS 静态托管</dd>
+            <dt>便携包</dt><dd>解压后双击 start.bat</dd>
+            <dt>手动</dt><dd>node serve.js 或 python -m http.server 8765</dd>
+            <dt>为什么</dt><dd>WebHID 需要 HTTPS 或 localhost</dd>
           </div>
         </div>
 
@@ -897,12 +927,12 @@
         <div class="card card-pad">
           <div class="hint">
             <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
-            <div>配置会直接写入鼠标板载，换电脑依然生效；本页只在浏览器 localStorage 另存一份副本用于回显、预设和导入导出，不上传、不联网。非官方工具，与飞利浦 / Evnia 无关。</div>
+            <div>配置写入鼠标板载，换电脑仍生效；本页仅存一份副本用于回显与导出。非官方工具，与飞利浦 / Evnia 无关。</div>
           </div>
         </div>
       </section>
 
-      <div class="sig">纯前端 WebHID · 无安装包 · 无后台进程 · 配置写入鼠标 · <span id="verSig">v1.3.0</span></div>
+      <div class="sig">纯前端 WebHID · 无后台 · 配置写入鼠标 · <span id="verSig">v1.3.1</span></div>
     </main>
   </div>
 
@@ -928,11 +958,17 @@
   const STORAGE_KEY = "evnia.spk9418.cfg.v1";
   const THEME_KEY = "evnia.spk9418.theme";
   const PRESET_KEY = "evnia.spk9418.presets.v1";
-  const VERSION = "1.3.0";
+  const VERSION = "1.3.1";
   const PIDS = { 0x2011: "有线 USB", 0x2012: "2.4G 无线" };
   const LEVELS = 5;
 
   const CHANGELOG = [
+    { v: "1.3.1", date: "2026-12-24", items: [
+      "精简界面说明文案",
+      "新增页面切换、悬停、开关与已应用反馈动画",
+      "预设页移到导航首位；自定义预设改为与内置预设一致的卡片样式",
+      "传感器功能标注为实验性",
+    ] },
     { v: "1.3.0", date: "2026-12-24", items: [
       "新增连接页与折叠更新日志，已授权设备启动自动连接",
       "主题支持跟随系统，默认自动",
@@ -1064,14 +1100,14 @@
     {
       id: "game",
       name: "游戏模式",
-      desc: "最低按键延迟与最高回报率，适合 FPS 与竞技游戏。",
+      desc: "去抖最低、满回报率，适合竞技。",
       chips: ["去抖 2 ms", "MotionSync 关", "1000 Hz"],
       patch: { debounce: 2, motionSync: false, rate: 3 },
     },
     {
       id: "eco",
       name: "省电模式",
-      desc: "降低回报率并开启 MotionSync，办公与长续航优先。",
+      desc: "降回报率、开 MotionSync，续航优先。",
       chips: ["MotionSync 开", "125 Hz", "去抖保持不变"],
       patch: { motionSync: true, rate: 0 },
     },
@@ -1896,14 +1932,33 @@
     });
   }
 
-  function presetSummary(s) {
-    const flags = [s.angleSnap ? "直线修正 开" : "直线修正 关", s.motionSync ? "MotionSync 开" : "MotionSync 关"];
-    if (s.ripple) flags.push("波纹 开");
-    return `${s.dpi[s.active]} DPI · ${[125, 250, 500, 1000][s.rate]} Hz · 去抖 ${s.debounce} ms · ${flags.join(" · ")}`;
+  function presetChips(s) {
+    const chips = [
+      `${s.dpi[s.active]} DPI`,
+      `${[125, 250, 500, 1000][s.rate]} Hz`,
+      `去抖 ${s.debounce} ms`,
+      `直线修正 ${s.angleSnap ? "开" : "关"}`,
+      `MotionSync ${s.motionSync ? "开" : "关"}`,
+    ];
+    if (s.ripple) chips.push("波纹 开");
+    if (s.lod === 2) chips.push("LOD 2 mm");
+    return chips;
   }
 
   function builtinActive(p) {
     return Object.keys(p.patch).every((k) => state[k] === p.patch[k]);
+  }
+
+  function presetIsCurrent(p) {
+    return JSON.stringify(normalizeState(state)) === JSON.stringify(normalizeState(p.state));
+  }
+
+  function flashApplied(el) {
+    if (!el) return;
+    el.classList.remove("applied");
+    void el.offsetWidth;
+    el.classList.add("applied");
+    setTimeout(() => el.classList.remove("applied"), 900);
   }
 
   function renderPresets() {
@@ -1915,7 +1970,7 @@
         <h4>${escapeHtml(p.name)}${on ? "<em>当前</em>" : ""}</h4>
         <p>${escapeHtml(p.desc)}</p>
         <div class="mode-chips">${p.chips.map((c) => `<span>${escapeHtml(c)}</span>`).join("")}</div>
-        <button class="btn${on ? " ghost" : " primary"}" type="button" data-apply-mode="${p.id}">${on ? "重新应用" : "应用"}</button>
+        <div class="card-actions"><button class="btn${on ? " ghost" : " primary"}" type="button" data-apply-mode="${p.id}">${on ? "重新应用" : "应用"}</button></div>
       </div>`;
     }).join("");
     $$("#modeGrid [data-apply-mode]").forEach((btn) => {
@@ -1924,17 +1979,20 @@
     const list = $("#presetList");
     if (!list) return;
     if (!customPresets.length) {
-      list.innerHTML = `<div class="empty-tip">还没有自定义预设。调好一套配置后，在上面起个名字保存。</div>`;
+      list.innerHTML = `<div class="empty-tip">还没有自定义预设，调好后保存一份。</div>`;
       return;
     }
-    list.innerHTML = customPresets.map((p) => `
-      <div class="preset-row" data-id="${escapeHtml(p.id)}">
-        <div class="info"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(presetSummary(p.state))}</span></div>
-        <div class="acts">
-          <button class="btn" type="button" data-apply-preset="${escapeHtml(p.id)}">应用</button>
-          <button class="btn ghost" type="button" data-del-preset="${escapeHtml(p.id)}">删除</button>
+    list.innerHTML = customPresets.map((p) => {
+      const on = presetIsCurrent(p);
+      return `<div class="mode-card preset-card${on ? " active" : ""}" data-preset-id="${escapeHtml(p.id)}">
+        <h4>${escapeHtml(p.name)}${on ? "<em>当前</em>" : ""}</h4>
+        <div class="mode-chips">${presetChips(p.state).map((c) => `<span>${escapeHtml(c)}</span>`).join("")}</div>
+        <div class="card-actions">
+          <button class="btn${on ? " ghost" : " primary"}" type="button" data-apply-preset="${escapeHtml(p.id)}">${on ? "重新应用" : "应用"}</button>
+          <button class="btn ghost danger" type="button" data-del-preset="${escapeHtml(p.id)}">删除</button>
         </div>
-      </div>`).join("");
+      </div>`;
+    }).join("");
     $$("#presetList [data-apply-preset]").forEach((btn) => {
       btn.addEventListener("click", () => applyCustomPreset(btn.dataset.applyPreset));
     });
@@ -1963,6 +2021,7 @@
     state.flagsRaw = featureByte(state);
     saveState();
     renderAll();
+    flashApplied($(`[data-mode="${id}"]`));
     if (device) await send(dpiPacket(state), p.name);
     toast(`已应用：${p.name}`);
   }
@@ -1974,6 +2033,7 @@
     openCombo.clear();
     saveState();
     renderAll();
+    flashApplied($(`[data-preset-id="${CSS.escape(id)}"]`));
     if (device) {
       await send(dpiPacket(state), "预设");
       await send(buttonPacket(state), "按键");
@@ -2057,6 +2117,10 @@
       state[key] = !state[key];
       state.flagsRaw = featureByte(state);
       renderFlags();
+      btn.classList.remove("bump");
+      void btn.offsetWidth;
+      btn.classList.add("bump");
+      setTimeout(() => btn.classList.remove("bump"), 320);
       scheduleConfig();
     });
   });

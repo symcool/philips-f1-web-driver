@@ -203,6 +203,7 @@
   .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);box-shadow:0 6px 20px var(--accent-glow)}
   .btn:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
   .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 12px;font-size:11.5px}
   .btn.danger:hover{color:var(--danger);border-color:var(--danger)}
 
   /* ---------- layout ---------- */
@@ -237,6 +238,8 @@
   .page-head{margin-bottom:22px}
   .page-head h2{font-size:19px;font-weight:600;letter-spacing:.01em}
   .page-head p{color:var(--dim);font-size:12.5px;margin-top:6px;line-height:1.6;max-width:64ch}
+  .page-head.with-action{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .page-head.with-action .btn{margin-left:auto;flex:0 0 auto}
 
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
@@ -461,7 +464,7 @@
   .switch:active i{transform:scale(.9)}
   .switch.bump i{animation:knobPop .28s ease}
   .switch:focus-visible{outline:2px solid var(--accent-line);outline-offset:2px}
-  .note{font-size:11.5px;line-height:1.7;color:var(--dim2);margin-top:12px}
+  .about-log{padding:0;border-top:0;max-height:none;overflow:visible}
   .exp-tag{
     display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;
     font-style:normal;font-size:10px;font-weight:600;letter-spacing:.05em;
@@ -590,7 +593,7 @@
         <button class="btn primary landing-connect" id="landingConnectBtn" type="button">连接鼠标</button>
         <div class="landing-hint" id="landingHint">Chrome / Edge 89+ · 首次连接需授权</div>
         <div class="landing-meta">
-          <span>驱动版本 <b id="verLanding">v1.3.1</b></span>
+          <span>驱动版本 <b id="verLanding">v1.3.0</b></span>
           <span>配置写入鼠标板载</span>
         </div>
         <details class="changelog" id="changelog">
@@ -672,9 +675,12 @@
 
       <!-- ============ PRESETS ============ -->
       <section class="panel active" id="panel-presets">
-        <div class="page-head">
-          <h2>预设</h2>
-          <p>一键切换或保存整套配置。</p>
+        <div class="page-head with-action">
+          <div>
+            <h2>预设</h2>
+            <p>一键切换或保存整套配置。</p>
+          </div>
+          <button class="btn ghost sm" id="resetPresetPage" type="button">恢复出厂设置</button>
         </div>
 
         <div class="card card-pad">
@@ -768,7 +774,7 @@
         </div>
 
         <div class="card card-pad">
-          <div class="card-head"><h3>传感器功能 <em class="exp-tag">实验性</em></h3><span id="flagRaw">功能位 0x01</span></div>
+          <div class="card-head"><h3>传感器功能 <em class="exp-tag">实验性</em></h3></div>
           <div class="row">
             <div class="txt">
               <b>直线修正</b>
@@ -796,7 +802,6 @@
               <button class="switch" type="button" role="switch" data-flag="motionSync" aria-checked="false" aria-label="MotionSync"><i></i></button>
             </div>
           </div>
-          <div class="note">实验性功能：功能位可写入并原样读回，实际手感以使用为准。出厂仅开启直线修正。</div>
         </div>
 
         <div class="card card-pad">
@@ -805,29 +810,16 @@
             <div>回报率仅在 2.4G 下生效，有线固定 1000 Hz。</div>
           </div>
         </div>
-
-        <div class="card card-pad">
-          <div class="card-head"><h3>硬件</h3><span>固件 V214</span></div>
-          <div class="kv">
-            <dt>传感器</dt><dd>PixArt PAW3311</dd>
-            <dt>主控</dt><dd>富芮坤 FR800x（Cortex-M3）*</dd>
-            <dt>最高 DPI</dt><dd>12 000</dd>
-            <dt>最大速度</dt><dd>300 IPS</dd>
-            <dt>最大加速度</dt><dd>35 G</dd>
-            <dt>回报率</dt><dd>125–1000 Hz（2.4G）</dd>
-          </div>
-          <div class="hint" style="margin-top:14px">
-            <svg viewBox="0 0 24 24"><path d="M12 8.5v.1M11.2 12.2h1.6v5.3h-1.6z"/><circle cx="12" cy="12" r="8.5"/></svg>
-            <div>* 主控由固件字符串确认到富芮坤 FR800x 系列，具体后缀未拆机验证。</div>
-          </div>
-        </div>
       </section>
 
       <!-- ============ BUTTONS ============ -->
       <section class="panel" id="panel-buttons">
-        <div class="page-head">
-          <h2>按键</h2>
-          <p>映射到鼠标、键盘、组合键或多媒体。</p>
+        <div class="page-head with-action">
+          <div>
+            <h2>按键</h2>
+            <p>映射到鼠标、键盘、组合键或多媒体。</p>
+          </div>
+          <button class="btn ghost sm" id="resetButtonsPage" type="button">恢复出厂设置</button>
         </div>
         <div class="card card-pad">
           <div id="btnList"></div>
@@ -897,7 +889,7 @@
             <dt>回报率</dt><dd>2.4G 可选 125–1000 Hz；有线固定 1000 Hz</dd>
             <dt>休眠</dt><dd>性能页可调，移动即醒</dd>
             <dt>蓝牙</dt><dd>无配置接口，请插线或用 2.4G 接收器</dd>
-            <dt>传感器功能</dt><dd>实验性：功能位可写可读，实际手感以使用为准</dd>
+            <dt>传感器功能</dt><dd>实验性：实际手感以使用为准</dd>
             <dt>灯效 / 宏</dt><dd>无灯效；宏尚未接入</dd>
             <dt>配置档</dt><dd>板载 1 组；多套请用「预设」页</dd>
             <dt>浏览器</dt><dd>Chrome / Edge 89+，HTTPS 或 localhost</dd>
@@ -915,11 +907,16 @@
         </div>
 
         <div class="card card-pad">
+          <div class="card-head"><h3>更新日志</h3><span id="verAbout">v1.3.0</span></div>
+          <div class="changelog-body about-log" id="changelogBodyAbout"></div>
+        </div>
+
+        <div class="card card-pad">
           <div class="card-head"><h3>配置</h3></div>
           <div style="display:flex;gap:9px;flex-wrap:wrap">
             <button class="btn" id="exportCfg">导出 JSON</button>
             <button class="btn" id="importCfg">导入 JSON</button>
-            <button class="btn ghost" id="resetCfg">恢复默认</button>
+            <button class="btn ghost" id="resetCfg">恢复出厂设置</button>
             <input type="file" id="fileInput" accept="application/json" hidden />
           </div>
         </div>
@@ -932,7 +929,7 @@
         </div>
       </section>
 
-      <div class="sig">纯前端 WebHID · 无后台 · 配置写入鼠标 · <span id="verSig">v1.3.1</span></div>
+      <div class="sig">纯前端 WebHID · 无后台 · 配置写入鼠标 · <span id="verSig">v1.3.0</span></div>
     </main>
   </div>
 
@@ -958,36 +955,29 @@
   const STORAGE_KEY = "evnia.spk9418.cfg.v1";
   const THEME_KEY = "evnia.spk9418.theme";
   const PRESET_KEY = "evnia.spk9418.presets.v1";
-  const VERSION = "1.3.1";
+  const VERSION = "1.3.0";
   const PIDS = { 0x2011: "有线 USB", 0x2012: "2.4G 无线" };
   const LEVELS = 5;
 
   const CHANGELOG = [
-    { v: "1.3.1", date: "2026-12-24", items: [
-      "精简界面说明文案",
-      "新增页面切换、悬停、开关与已应用反馈动画",
-      "预设页移到导航首位；自定义预设改为与内置预设一致的卡片样式",
-      "传感器功能标注为实验性",
-    ] },
     { v: "1.3.0", date: "2026-12-24", items: [
-      "新增连接页与折叠更新日志，已授权设备启动自动连接",
-      "主题支持跟随系统，默认自动",
-      "新增直线修正 / 波纹控制 / MotionSync 开关（已真机验证写入与读回）",
-      "按键支持常用组合键（复制、粘贴、撤销等）与自定义组合键",
-      "新增预设：游戏模式（去抖 2 ms · MotionSync 关 · 1000 Hz）、省电模式（MotionSync 开 · 125 Hz）与自定义预设",
-      "电量与设备状态移到主内容区顶部，适配 4K 宽屏",
+      "新功能：传感器开关（直线修正 / 波纹控制 / MotionSync，实验性）",
+      "新功能：按键组合键（复制、粘贴、撤销等）与自定义组合键",
+      "新功能：预设页，内置游戏 / 办公预设，可保存自定义配置并一键切换",
+      "新功能：连接页、更新日志与一键恢复出厂设置",
+      "体验：主题默认跟随系统，设备状态与电量移到页面顶部，新增界面动画；其余文案与细节优化一并调整",
     ] },
     { v: "1.2.0", date: "2026-11-29", items: [
-      "新增日间 / 夜间主题与电量显示",
-      "DPI 改为 5 档，连接后自动读回配置",
-      "补充蓝牙模式无法配置的说明",
+      "新功能：日间 / 夜间主题、电量显示",
+      "改进：DPI 改为 5 档，连接后自动读回鼠标配置",
+      "说明：补充蓝牙模式无法配置的提示",
     ] },
     { v: "1.1.0", date: "2026-11-29", items: [
-      "回报率 125–1000 Hz（2.4G 生效）",
-      "新增按键去抖、自动休眠与从鼠标读取配置",
+      "新功能：回报率 125–1000 Hz（2.4G 生效）",
+      "新功能：按键去抖、自动休眠与从鼠标读取配置",
     ] },
     { v: "1.0.0", date: "2026-11-28", items: [
-      "首个版本：5 档 DPI、LOD、六个按键重映射、电量查询",
+      "首个版本：5 档 DPI、LOD、六个按键映射、电量查询",
     ] },
   ];
 
@@ -1106,8 +1096,8 @@
     },
     {
       id: "eco",
-      name: "省电模式",
-      desc: "降回报率、开 MotionSync，续航优先。",
+      name: "办公模式",
+      desc: "降低回报率并开启 MotionSync，适合日常办公。",
       chips: ["MotionSync 开", "125 Hz", "去抖保持不变"],
       patch: { motionSync: true, rate: 0 },
     },
@@ -1802,8 +1792,6 @@
     $$(".switch[data-flag]").forEach((btn) => {
       btn.setAttribute("aria-checked", state[btn.dataset.flag] ? "true" : "false");
     });
-    const el = $("#flagRaw");
-    if (el) el.textContent = `功能位 0x${featureByte(state).toString(16).padStart(2, "0").toUpperCase()}`;
   }
 
   function keyLabel(usage) {
@@ -2042,13 +2030,14 @@
   }
 
   function renderChangelog() {
-    const body = $("#changelogBody");
-    if (body) {
-      body.innerHTML = CHANGELOG.map((c) =>
-        `<div class="cl-item"><h4>v${c.v}<span>${c.date}</span></h4><ul>${c.items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}</ul></div>`
-      ).join("");
-    }
-    ["#verLanding", "#verSig"].forEach((sel) => {
+    const html = CHANGELOG.map((c) =>
+      `<div class="cl-item"><h4>v${c.v}<span>${c.date}</span></h4><ul>${c.items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}</ul></div>`
+    ).join("");
+    ["#changelogBody", "#changelogBodyAbout"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.innerHTML = html;
+    });
+    ["#verLanding", "#verSig", "#verAbout"].forEach((sel) => {
       const el = $(sel);
       if (el) el.textContent = "v" + VERSION;
     });
@@ -2202,7 +2191,7 @@
     }
     e.target.value = "";
   });
-  $("#resetCfg").addEventListener("click", async () => {
+  async function factoryReset() {
     state = structuredClone(DEFAULT_STATE);
     openCombo.clear();
     saveState();
@@ -2211,7 +2200,35 @@
       await send(dpiPacket(state), "DPI");
       await send(buttonPacket(state), "按键");
     }
-    toast("已恢复默认");
+    toast("已恢复出厂设置");
+  }
+
+  function armConfirm(btn, fn) {
+    if (!btn) return;
+    let timer = null;
+    const label = btn.textContent;
+    const reset = () => {
+      btn.dataset.armed = "";
+      btn.textContent = label;
+      btn.classList.remove("danger");
+    };
+    btn.addEventListener("click", async () => {
+      if (btn.dataset.armed === "1") {
+        clearTimeout(timer);
+        reset();
+        await fn();
+        return;
+      }
+      btn.dataset.armed = "1";
+      btn.textContent = "确认恢复？";
+      btn.classList.add("danger");
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (btn.dataset.armed === "1") reset(); }, 3000);
+    });
+  }
+
+  ["#resetCfg", "#resetButtonsPage", "#resetPresetPage"].forEach((sel) => {
+    armConfirm($(sel), factoryReset);
   });
 
   function saveCurrentPreset() {
